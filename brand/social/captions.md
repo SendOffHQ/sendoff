@@ -169,7 +169,7 @@ After the race, the charts show time per leg, pace per leg, intake per hour and 
 
 The whole race on one page. 🖨️
 
-Every leg, every aid station, everything eaten and drunk, with totals at the top. Print it, file it, and bring it back next year when you're planning the same race.
+Every leg, every aid station, everything eaten and drunk, with totals at the top. Print it, file it, and use it to learn for next year: where the time went, what you ate, and what to change.
 
 #ultrarunning #racereport #trailrunning #ultratraining #100miler #sendoff
 
