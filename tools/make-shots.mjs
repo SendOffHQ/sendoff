@@ -92,6 +92,8 @@ async function fresh(live) {
       role: 'crew', expiresAt: Date.now() + 7 * 24 * 3600e3
     }));
     localStorage.setItem('sendoff-intro-seen-v1', '1');
+    // The first-visit teaching cards, already read: they are not the product.
+    localStorage.setItem('race-hub-tutorial-v1', JSON.stringify({ racer: 99, pit: 99, race: 99, settings: 99 }));
   }, BASE);
   return page;
 }
@@ -131,7 +133,7 @@ server.kill('SIGKILL');
 // 256-colour palette holds at full resolution for about a third of the bytes.
 // Shrinking the image instead makes it larger, because resampling adds the
 // noise that palette turns into banding. Needs Pillow; skipped without it.
-const shrink = spawn('python3', ['-c', `
+const shrink = spawn(process.env.SHOTS_PYTHON || 'python3', ['-c', `
 from PIL import Image
 import os, sys
 for f in ['${OUT}/shot-pit.png', '${OUT}/shot-race.png']:

@@ -42,3 +42,11 @@ upward, toward a face rather than a chest.
 
 If the file is ever missing, the page falls back to a monogram rather than a
 broken image, so it degrades to something that looks intentional.
+
+## `sunrise.jpg`
+
+The landing page's hero: Jason at sunrise beside the American River during
+Rio del Lago 100, from `brand/social/photos/rio-del-lago-runner.jpg`, resized
+to 960 wide and re-encoded with no EXIF. The phone that took it wrote GPS into
+the original; those copies in `brand/social/photos/` were re-saved without it
+too, though older commits still hold them.

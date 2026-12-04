@@ -289,6 +289,21 @@ Sizes:
 - Pages work offline from the cache and say when they last updated. A screen that may be stale
   says so in words, not only with a colour.
 
+### The landing page
+
+The site root (`index.html`) sells the product, so it gets things the app never does, and only
+these:
+
+- **Real photographs, never stock.** The hero is Jason at sunrise during Rio del Lago, and the
+  founder section his trail selfie. Strip every photo's metadata before it is committed (see
+  `brand/marketing/README.md`), and use only photos of Jason, or of people who have said yes.
+- **The app's own screens**, taken by `npm run shots`, in a plain rounded phone frame.
+- **Text and picture side by side, alternating**, rather than one centred column split by hairlines.
+- **The elevation line from the wordmark**, drawn across the page as the break between parts. It is
+  our texture. No contour lines, no map grain: those belong to other products.
+- Headlines in the condensed face, **in sentence case**, two lines of different weight rather than
+  caps with a coloured italic.
+
 ## Elevation & Depth
 
 Flat. Surfaces are told apart by a step in tone and a 1px border (border #253340, fields and
