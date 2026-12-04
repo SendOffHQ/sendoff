@@ -82,6 +82,9 @@ optional Cloudflare Worker auth proxy.
 ## Paying for Pro (switched off)
 - Stripe billing, built 2026-11-23 and off until set up (`BILLING` in `worker/wrangler.toml`: off, admins, on). Checkout and the customer portal are Stripe's own pages; the worker makes the sessions (`/billing/checkout`, `/billing/portal`), takes Stripe's signed events (`/stripe/webhook`: checked signature, five-minute window, each event once, older events never undoing newer ones) and sets `paidPlan` on the account, which wins over an admin's plan while the subscription is active, trialing or past due. Account, in the menu, gains a Plan section only when billing applies; an account with a live subscription cannot be deleted. `privacy.html#payments`; setup steps in ROADMAP.md, item 0. `worker/test/billing.mjs`, `test/account-box.mjs`.
 
+## Deleting your own account
+- From Account, in the menu (2026-12-04, ahead of the app stores, which both require it): Delete account shows what goes, naming the races you made (deleted with it, for everybody on them, with how to have one handed over instead), says you come off the races you were crew on, and asks for the password. Refused while a paid subscription runs. The races go first and the account only once they have; a race made after the list was shown sends the new list back rather than being deleted unseen. Every session the account had ends at once (a `gone:` marker the session check reads for eight days), and the same address signing up again starts past them. `GET`/`POST /account/delete-me`; `worker/test/self-delete.mjs`, `test/account-box.mjs`; data-deletion.html and privacy.html say so.
+
 ## Admin panel (`admin.html`)
 - Account list with per-account race roles (editor/viewer)
 - Send account invites and password-reset links

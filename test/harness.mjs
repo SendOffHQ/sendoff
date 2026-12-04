@@ -62,7 +62,7 @@ const authLinks = { google: null, facebook: null };
 // and /api/billing-subscribed stand in for BILLING being set and for Stripe
 // having confirmed a payment. A checkout sends the page straight back to the
 // profile with billing=done, as Stripe would after paying.
-let billingState = 'off', lastBillingAsk = null;
+let billingState = 'off', lastBillingAsk = null, lastDeleteMe = null;
 // Usernames: this stub's own, and a small directory of other people. The
 // worker's rules are tested against the worker; here 'taken' is taken.
 const myHandle = { username: null, findable: true, nextChangeAt: null };
@@ -256,6 +256,24 @@ const server = http.createServer((req, res) => {
   // The Account box's sign-in methods. The worker's rules are tested against
   // the worker; here a credential or token is a word: 'good' is this
   // account's, 'other' carries another address.
+  // Deleting your own account: the races it would take, then the deletion,
+  // which needs the password "pw". Nothing is actually deleted here.
+  if (url.pathname === '/api/account/delete-me') {
+    if (!req.headers.authorization) return send(401, '{"error":"Unauthorized"}', 'application/json');
+    if (req.method === 'GET') {
+      return send(200, JSON.stringify({ email: ME, paidSubscription: false, racesOn: 2,
+        racesMade: [{ slug: 'zz-fixture-unlisted', name: 'Sangre de Cristo 100' }] }), 'application/json');
+    }
+    let body = '';
+    req.on('data', c => { body += c; });
+    return req.on('end', () => {
+      let j = {}; try { j = JSON.parse(body || '{}'); } catch (e) {}
+      lastDeleteMe = j;
+      if (j.password !== 'pw') return send(403, '{"error":"That password is not right."}', 'application/json');
+      send(200, JSON.stringify({ ok: true, racesDeleted: (j.races || []).length, rostersLeft: 2 }), 'application/json');
+    });
+  }
+  if (url.pathname === '/api/delete-me-last') return send(200, JSON.stringify(lastDeleteMe), 'application/json');
   if (url.pathname === '/api/billing-on') { billingState = 'on'; return send(200, '{"ok":true}'); }
   if (url.pathname === '/api/billing-subscribed') { billingState = 'subscribed'; return send(200, '{"ok":true}'); }
   if (url.pathname === '/api/billing' && req.method === 'GET') {

@@ -69,7 +69,7 @@ ok('has Account, and no separate Password item',
 console.log('\nwith only passwords on this site');
 await openAccount();
 ok('says who you are', (await page.textContent('.acct-who')).trim(), 'Signed in as crew@example.com');
-ok('and lists only the password', await rows(), [['Password', 'Always on']]);
+ok('and lists only the password, then deleting the account', await rows(), [['Password', 'Always on'], ['Delete account', 'Everything on it, and the races you made']]);
 await page.click('[data-acct-password]');
 await page.waitForSelector('#pw-current');
 ok('Change opens the password box', await page.isVisible('#pw-current'), true);
@@ -77,7 +77,7 @@ ok('Change opens the password box', await page.isVisible('#pw-current'), true);
 console.log('\nwith Google and Facebook on');
 await page.evaluate(async () => { await fetch('/api/google-on'); await fetch('/api/facebook-on'); });
 await openAccount();
-ok('both listed, not connected', await rows(), [['Password', 'Always on'], ['Google', 'Not connected'], ['Facebook', 'Not connected']]);
+ok('both listed, not connected', await rows(), [['Password', 'Always on'], ['Google', 'Not connected'], ['Facebook', 'Not connected'], ['Delete account', 'Everything on it, and the races you made']]);
 await page.waitForSelector('.acct-connect .fake-gsi', { timeout: 5000 }).catch(() => {});
 await page.waitForSelector('.signin-fb.acct-connect:not([disabled])', { timeout: 5000 }).catch(() => {});
 ok('each with a way to connect', [await page.isVisible('.acct-connect .fake-gsi'), await page.isVisible('.signin-fb.acct-connect')], [true, true]);
@@ -107,7 +107,7 @@ ok('Google is taken off', (await rows())[1], ['Google', 'Not connected']);
 ok('and it says so', await msg(), 'Google disconnected.');
 ok('Facebook stays', (await rows())[2][1].startsWith('Connected'), true);
 await openAccount();
-ok('and it holds after a reload', (await rows()).map(r => r[1].split(' ')[0]), ['Always', 'Not', 'Connected']);
+ok('and it holds after a reload', (await rows()).map(r => r[1].split(' ')[0]), ['Always', 'Not', 'Connected', 'Everything']);
 ok('Done closes the box', await page.click('.modal-box .modal-primary').then(() => page.isVisible('.modal-box')), false);
 
 // Paying for Pro (2026-11-23). Off as shipped: the rows above are the proof
@@ -133,6 +133,29 @@ await openAccount();
 ok('says the plan and when it renews', (await rows())[0][1].startsWith('Pro, by the month · renews'), true);
 ok('offers to manage it, and no second checkout', [await page.isVisible('[data-acct-billing]'),
   await page.$$eval('[data-acct-upgrade]', e => e.length)], [true, 0]);
+
+// Deleting your own account (2026-12-04), which both app stores require.
+console.log('\ndeleting your own account');
+await openAccount();
+await page.click('[data-acct-delete]');
+await page.waitForSelector('#del-me-pw', { timeout: 10000 });
+ok('names the races that go with it, and says how to keep one', await page.evaluate(() => [
+  [...document.querySelectorAll('.del-race-list li')].map(l => l.textContent),
+  /hand it to one of them/.test(document.querySelector('.modal-box').textContent)]), [['Sangre de Cristo 100'], true]);
+ok('a red button, off until the password is typed', await page.evaluate(() => {
+  const b = document.querySelector('.modal-box .modal-primary');
+  return [b.classList.contains('danger'), b.classList.contains('primary'), b.disabled];
+}), [true, false, true]);
+await page.fill('#del-me-pw', 'wrong');
+await page.click('.modal-box .modal-primary');
+await page.waitForTimeout(500);
+ok('a wrong password is said, and nothing more', [/not right/.test(await msg()), await page.evaluate(() => !!localStorage.getItem('race-hub-session-v1'))], [true, true]);
+await page.fill('#del-me-pw', 'pw');
+await page.click('.modal-box .modal-primary');
+await page.waitForFunction(() => /account is deleted/.test(document.querySelector('.modal-box').textContent), null, { timeout: 10000 });
+ok('the right one deletes it, with the races it was shown', await page.evaluate(async () => (await fetch('/api/delete-me-last')).json()),
+  { password: 'pw', races: ['zz-fixture-unlisted'] });
+ok('and signs out on this device', await page.evaluate(() => !!localStorage.getItem('race-hub-session-v1')), false);
 
 ok('no page errors', errs, []);
 await b.close(); srv.kill('SIGKILL');

@@ -15,6 +15,8 @@
 //     POST /accept-account-invite { token, password }                   → { token, email, role, expiresAt }
 //     GET  /accounts                                                    → { accounts, pendingInvites } (admin only)
 //     POST /account/delete   { email }                                  → { ok: true } (admin only, KV accounts)
+//     GET  /account/delete-me                                           → { racesMade, racesOn, paidSubscription } (your own)
+//     POST /account/delete-me { password, races: [slugs] }              → { ok, racesDeleted } (your own; races from the preview)
 //     GET  /billing                                                     → { enabled, canSubscribe, canManage, plan, subscription }
 //     POST /billing/checkout { interval: "month"|"year" }               → { url } (Stripe Checkout; off unless BILLING is set)
 //     POST /billing/portal                                              → { url } (Stripe customer portal)
@@ -378,6 +380,9 @@ async function currentSessionEpoch(env, email) {
   try {
     const raw = await env.AUTH_KV.get('user:' + email);
     if (raw) { try { epoch = +JSON.parse(raw).sessionEpoch || 0; } catch (e) { epoch = 0; } }
+    // A deleted account (wipeAccount leaves this for eight days, longer than
+    // any token lives): every session it had is over at once.
+    else if (await env.AUTH_KV.get('gone:' + email) !== null) epoch = Number.MAX_SAFE_INTEGER;
   } catch (e) {
     return hit ? hit.epoch : null;
   }
@@ -448,9 +453,14 @@ async function createUserInKv(env, email, password, role) {
   const existing = await lookupUser(env, email);
   if (existing) throw new Error('User already exists');
   const { hash, salt, iterations } = await hashPassword(password);
+  // The same address signing up again within the week: the new account
+  // starts past every token the deleted one had.
+  const gone = await env.AUTH_KV.get('gone:' + email);
   await putUserRecord(env, email, {
-    hash, salt, iterations, role: role || 'crew', createdAt: new Date().toISOString()
+    hash, salt, iterations, role: role || 'crew', createdAt: new Date().toISOString(),
+    ...(gone !== null ? { sessionEpoch: (+gone || 0) + 1 } : {})
   });
+  if (gone !== null) { await env.AUTH_KV.delete('gone:' + email); rememberSessionEpoch(email, (+gone || 0) + 1); }
 }
 
 // ---------- the database, written to but not yet read ----------
@@ -2869,6 +2879,38 @@ async function handleAccounts(req, env) {
 }
 
 // Admin-only: delete a hub account (KV-stored accounts only).
+// Everything kept per account, gone. The callers check first: who may ask,
+// and that no paid subscription is still running (see billing.js).
+async function wipeAccount(env, email, bill) {
+  // Its sessions end with it (see currentSessionEpoch).
+  let epoch = 0;
+  try { const raw = await env.AUTH_KV.get('user:' + email); if (raw) epoch = +JSON.parse(raw).sessionEpoch || 0; } catch (e) {}
+  await env.AUTH_KV.put('gone:' + email, String(epoch), { expirationTtl: 8 * 86400 });
+  rememberSessionEpoch(email, Number.MAX_SAFE_INTEGER);
+  if (bill) {
+    await env.AUTH_KV.delete('billing:' + email);
+    if (bill.customerId) await env.AUTH_KV.delete('stripecust:' + bill.customerId);
+  }
+  await env.AUTH_KV.delete('user:' + email);
+  await env.AUTH_KV.delete('profile:' + email);
+  await env.AUTH_KV.delete('acctname:' + email);
+  // Everything else kept per account goes with it: the results and reports
+  // from the profile page, and Google and Facebook sign-in links.
+  await env.AUTH_KV.delete(RESULTS_KEY(email));
+  await env.AUTH_KV.delete('glink:' + email);
+  await env.AUTH_KV.delete('fblink:' + email);
+  // The username goes with the account, and is kept back for a while so
+  // nobody can take it straight away and be mistaken for them.
+  const gone = await loadHandle(env, email);
+  if (gone.username) await holdUsername(env, gone.username, email);
+  await env.AUTH_KV.delete(HANDLE_KEY(email));
+  await env.AUTH_KV.delete(PUB_KEY(email));
+  // Their reactions on race photos, which are theirs and carry their address.
+  if (env.DB) {
+    try { await env.DB.prepare('DELETE FROM media_reactions WHERE email = ?').bind(email).run(); } catch (e) {}
+  }
+}
+
 async function handleAccountDelete(req, env) {
   const session = await requireAuth(req, env);
   if (!session || !session.email) return json({ error: 'Unauthorized' }, { status: 401 }, env, req);
@@ -2893,29 +2935,106 @@ async function handleAccountDelete(req, env) {
   if (bill && billing.paidStatus(bill.status)) {
     return json({ error: 'This account has a paid subscription. Cancel it in Stripe first, then delete the account.' }, { status: 409 }, env, req);
   }
-  if (bill) {
-    await env.AUTH_KV.delete('billing:' + email);
-    if (bill.customerId) await env.AUTH_KV.delete('stripecust:' + bill.customerId);
-  }
-  await env.AUTH_KV.delete('user:' + email);
-  await env.AUTH_KV.delete('profile:' + email);
-  await env.AUTH_KV.delete('acctname:' + email);
-  // Everything else kept per account goes with it: the results and reports
-  // from the profile page, and Google and Facebook sign-in links.
-  await env.AUTH_KV.delete(RESULTS_KEY(email));
-  await env.AUTH_KV.delete('glink:' + email);
-  await env.AUTH_KV.delete('fblink:' + email);
-  // The username goes with the account, and is kept back for a while so
-  // nobody can take it straight away and be mistaken for them.
-  const gone = await loadHandle(env, email);
-  if (gone.username) await holdUsername(env, gone.username, email);
-  await env.AUTH_KV.delete(HANDLE_KEY(email));
-  await env.AUTH_KV.delete(PUB_KEY(email));
-  // Their reactions on race photos, which are theirs and carry their address.
-  if (env.DB) {
-    try { await env.DB.prepare('DELETE FROM media_reactions WHERE email = ?').bind(email).run(); } catch (e) {}
-  }
+  await wipeAccount(env, email, bill);
   return json({ ok: true }, {}, env, req);
+}
+
+// ---------- deleting your own account ----------
+// Asked for 2026-12-04, ahead of the Android and iPhone apps: both stores
+// require that a person can delete their account themselves, from the app.
+// The data-deletion page's promise is kept: races you made go with the
+// account (other people may be on them, so the preview lists them first and
+// says how to have one handed over instead), and you come off the roster of
+// every race you were crew or a viewer on.
+//
+// The password is asked for again, so a phone left signed in on a table at an
+// aid station cannot be used to do this. Every account has one: Google and
+// Facebook only ever link to an account that already exists.
+async function racesTouching(env, email) {
+  const slugs = (await listRaceSlugs(env)) || [];
+  const made = [], on = [];
+  for (const slug of slugs) {
+    let cfg = null;
+    try { cfg = await loadRaceConfigNow(env, slug); } catch (e) { continue; }
+    if (!cfg) continue;
+    if (normalizeEmail(cfg.createdBy) === email) made.push({ slug, name: cfg.name || slug, cfg });
+    else if (roleForRace(cfg, email)) on.push({ slug, name: cfg.name || slug });
+  }
+  return { made, on };
+}
+
+async function handleSelfDeletePreview(req, env) {
+  const session = await requireAuth(req, env);
+  if (!session || !session.email) return json({ error: 'Unauthorized' }, { status: 401 }, env, req);
+  const email = normalizeEmail(session.email);
+  const user = await lookupUser(env, email);
+  if (!user || user.source !== 'kv') {
+    return json({ error: 'This account is in the USERS list and cannot be deleted from here.' }, { status: 400 }, env, req);
+  }
+  const bill = await readBilling(env, email);
+  const { made, on } = await racesTouching(env, email);
+  return json({
+    email,
+    paidSubscription: !!(bill && billing.paidStatus(bill.status)),
+    racesMade: made.map(r => ({ slug: r.slug, name: r.name })),
+    racesOn: on.length
+  }, {}, env, req);
+}
+
+async function handleSelfDelete(req, env) {
+  const session = await requireAuth(req, env);
+  if (!session || !session.email) return json({ error: 'Unauthorized' }, { status: 401 }, env, req);
+  if (!env.AUTH_KV) return json({ error: 'Account management requires AUTH_KV' }, { status: 503 }, env, req);
+  let body;
+  try { body = await req.json(); }
+  catch (e) { return json({ error: 'Invalid JSON' }, { status: 400 }, env, req); }
+  const email = normalizeEmail(session.email);
+  const user = await lookupUser(env, email);
+  if (!user || user.source !== 'kv') {
+    return json({ error: 'This account is in the USERS list and cannot be deleted from here.' }, { status: 400 }, env, req);
+  }
+  const pw = String((body && body.password) || '');
+  if (!pw || !(await verifyPassword(pw, user.hash, user.salt, user.iterations))) {
+    return json({ error: 'That password is not right.' }, { status: 403 }, env, req);
+  }
+  const bill = await readBilling(env, email);
+  if (bill && billing.paidStatus(bill.status)) {
+    return json({ error: 'You have a paid subscription. Cancel it from Manage billing first, then delete the account.' }, { status: 409 }, env, req);
+  }
+  const { made, on } = await racesTouching(env, email);
+  // The races being deleted are the ones the preview showed. A race made
+  // since then is not deleted unseen: the person is shown the new list.
+  const confirmed = new Set(Array.isArray(body.races) ? body.races.map(String) : []);
+  const unseen = made.filter(r => !confirmed.has(r.slug));
+  if (unseen.length) {
+    return json({ error: 'Your races have changed since this was opened. Look at the list again.',
+      racesMade: made.map(r => ({ slug: r.slug, name: r.name })) }, { status: 409 }, env, req);
+  }
+  // The races first, and the account only once they are gone: an account
+  // deleted with its races half removed would leave races nobody can finish
+  // deleting. A race that could not be removed stops it here, to try again.
+  for (const r of made) {
+    const gone = await removeRace(env, r.slug, r.cfg, email);
+    if (gone.status >= 500) {
+      return json({ error: `Could not delete your race ${r.name}: ${gone.error}. Nothing else was deleted; try again.` },
+        { status: 502 }, env, req);
+    }
+  }
+  // Off every roster they were on.
+  for (const r of on) {
+    try {
+      const acl = await readAcl(env, r.slug);
+      if (!acl) continue;
+      acl.people = (acl.people || []).filter(p => normalizeEmail(p.email) !== email);
+      for (const [rid, e] of Object.entries(acl.runnerEmails || {})) if (normalizeEmail(e) === email) delete acl.runnerEmails[rid];
+      for (const rid of Object.keys(acl.runnerCrew || {})) {
+        acl.runnerCrew[rid] = (acl.runnerCrew[rid] || []).filter(e => normalizeEmail(e) !== email);
+      }
+      await writeAcl(env, r.slug, acl);
+    } catch (e) { console.error('self-delete roster', r.slug, e && e.message); }
+  }
+  await wipeAccount(env, email, bill);
+  return json({ ok: true, racesDeleted: made.length, rostersLeft: on.length }, {}, env, req);
 }
 
 // Admin-only: list the races a given account is creator / editor / viewer on.
@@ -7327,42 +7446,12 @@ async function handleRaceVisibility(req, env, ctx) {
 // way out unless its creator came back to do it. Behind the same switch as
 // every other admin power over a race (ADMIN_RACE_ACCESS), and the privacy
 // page says so.
-async function handleRaceDelete(req, env) {
-  const session = await requireAuth(req, env);
-  if (!session || !session.email) return json({ error: 'Unauthorized' }, { status: 401 }, env, req);
-
-  let body;
-  try { body = await req.json(); }
-  catch (e) { return json({ error: 'Invalid JSON' }, { status: 400 }, env, req); }
-
-  const slug = clip(body && body.slug, 200);
-  if (!slug || slug.includes('/') || slug === '.' || slug === '..') {
-    return json({ error: 'Missing or invalid slug' }, { status: 400 }, env, req);
-  }
-
-  // Through the mirror, which is the authority, or a race created since race
-  // writes moved to D1 has no config in git and cannot be deleted at all: the
-  // lookup 404s at its own creator.
-  const raceCfg = await loadRaceConfigNow(env, slug);
-  if (!raceCfg) return json({ error: 'Race not found' }, { status: 404 }, env, req);
-
-  const me = normalizeEmail(session.email);
-  const isCreator = !!raceCfg.createdBy && normalizeEmail(raceCfg.createdBy) === me;
-  if (!isCreator && !asSiteAdmin(env, session)) {
-    return json({ error: 'Only the race creator can delete it' }, { status: 403 }, env, req);
-  }
-  // An admin deleting somebody else's race says why, and the creator is sent
-  // that reason. Checked here rather than only in the page, so no client can
-  // delete a race out from under somebody without one.
-  const byAdmin = !isCreator;
-  const reason = byAdmin ? String((body && body.reason) || '').trim().slice(0, 1000) : '';
-  if (byAdmin && reason.length < 3) {
-    return json({ error: 'Say why you are deleting this race. The person who made it is sent the reason.' },
-      { status: 400 }, env, req);
-  }
-  const raceName = String(raceCfg.name || slug);
-  const creator = raceCfg.createdBy ? normalizeEmail(raceCfg.createdBy) : '';
-
+// Everything a race is, removed: the database rows, the keys named after it,
+// its photographs and private courses, its place on the hub and its files in
+// the repository. The permission check is the caller's (handleRaceDelete, and
+// an account deleting itself with the races it made). Returns { status } and
+// what went: 200 clean, 207 partly, 5xx stopped before anything was lost.
+async function removeRace(env, slug, raceCfg, actor) {
   // The database first, because it is what answers a read. Deleting the git
   // files and the manifest entry took the race off the hub and out of the
   // repository and left it being served: /get and /public both read the
@@ -7381,8 +7470,7 @@ async function handleRaceDelete(req, env) {
   if (dbErr) {
     // Stop. Carrying on would strip the race from git and the hub and leave
     // the copy that actually gets served sitting there.
-    return json({ error: `Could not remove the race from the database: ${dbErr}` },
-      { status: 503 }, env, req);
+    return { status: 503, error: `Could not remove the race from the database: ${dbErr}` };
   }
 
   // The keys that carry the slug in their name, so they go directly and cost
@@ -7462,7 +7550,7 @@ async function handleRaceDelete(req, env) {
       out.races = (out.races || []).filter(r => r.slug !== slug);
       out.lastUpdated = new Date().toISOString();
       return out;
-    }, `hub: unregister race ${slug}`, session.email, 'empty');
+    }, `hub: unregister race ${slug}`, actor, 'empty');
   } catch (e) {
     manifestErr = e.message || String(e);
   }
@@ -7477,7 +7565,7 @@ async function handleRaceDelete(req, env) {
     }
   });
   if (!treeRes.ok) {
-    return json({ error: 'Could not list the race files', manifestErr }, { status: 502 }, env, req);
+    return { status: 502, error: 'Could not list the race files', manifestErr };
   }
   const tree = await treeRes.json();
   const prefix = `races/${slug}/`;
@@ -7508,6 +7596,51 @@ async function handleRaceDelete(req, env) {
   // weight, and an invite accepted afterwards would fail on the missing config
   // with an error nobody can act on. Both key spaces are paginated: a listing
   // that stops at the first page would leave tokens behind on a busy account.
+
+  return { status: (failed.length || manifestErr || mediaErr) ? 207 : 200, deleted, failed, manifestErr, mediaErr };
+}
+
+async function handleRaceDelete(req, env) {
+  const session = await requireAuth(req, env);
+  if (!session || !session.email) return json({ error: 'Unauthorized' }, { status: 401 }, env, req);
+
+  let body;
+  try { body = await req.json(); }
+  catch (e) { return json({ error: 'Invalid JSON' }, { status: 400 }, env, req); }
+
+  const slug = clip(body && body.slug, 200);
+  if (!slug || slug.includes('/') || slug === '.' || slug === '..') {
+    return json({ error: 'Missing or invalid slug' }, { status: 400 }, env, req);
+  }
+
+  // Through the mirror, which is the authority, or a race created since race
+  // writes moved to D1 has no config in git and cannot be deleted at all: the
+  // lookup 404s at its own creator.
+  const raceCfg = await loadRaceConfigNow(env, slug);
+  if (!raceCfg) return json({ error: 'Race not found' }, { status: 404 }, env, req);
+
+  const me = normalizeEmail(session.email);
+  const isCreator = !!raceCfg.createdBy && normalizeEmail(raceCfg.createdBy) === me;
+  if (!isCreator && !asSiteAdmin(env, session)) {
+    return json({ error: 'Only the race creator can delete it' }, { status: 403 }, env, req);
+  }
+  // An admin deleting somebody else's race says why, and the creator is sent
+  // that reason. Checked here rather than only in the page, so no client can
+  // delete a race out from under somebody without one.
+  const byAdmin = !isCreator;
+  const reason = byAdmin ? String((body && body.reason) || '').trim().slice(0, 1000) : '';
+  if (byAdmin && reason.length < 3) {
+    return json({ error: 'Say why you are deleting this race. The person who made it is sent the reason.' },
+      { status: 400 }, env, req);
+  }
+  const raceName = String(raceCfg.name || slug);
+  const creator = raceCfg.createdBy ? normalizeEmail(raceCfg.createdBy) : '';
+
+  const gone = await removeRace(env, slug, raceCfg, session.email);
+  if (gone.status >= 500) {
+    return json({ error: gone.error, ...(gone.manifestErr ? { manifestErr: gone.manifestErr } : {}) }, { status: gone.status }, env, req);
+  }
+  const { deleted, failed, manifestErr, mediaErr } = gone;
 
   // The race is gone from the database by now, which is what makes it gone
   // to everybody, so the creator is told even if some files were left over.
@@ -7830,6 +7963,8 @@ async function route(request, env, ctx) {
     if (request.method === 'GET'  && path === '/held')            return handleHeldList(request, env);
     if (request.method === 'POST' && path === '/held/approve')    return handleHeldApprove(request, env);
     if (request.method === 'POST' && path === '/account/delete')  return handleAccountDelete(request, env);
+    if (request.method === 'GET'  && path === '/account/delete-me') return handleSelfDeletePreview(request, env);
+    if (request.method === 'POST' && path === '/account/delete-me') return handleSelfDelete(request, env);
     if (request.method === 'GET'  && path === '/account-races')   return handleAccountRaces(request, env);
 
     return json({ error: 'Not found', path }, { status: 404 }, env, request);

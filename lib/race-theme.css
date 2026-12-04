@@ -766,6 +766,11 @@ label.field > .hint {
 .acct-note a { color: var(--accent); }
 /* Pro by the month or the year, when billing is on: Stripe's pages do the rest. */
 .acct-plan-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 0; }
+/* Deleting your own account: its own section at the bottom of Account. */
+.acct-h-gap { margin-top: 22px; }
+.del-race-list { margin: 6px 0 0 18px; padding: 0; font-size: 13px; color: var(--text); }
+.del-race-list li { margin: 2px 0; }
+.del-blocked { color: var(--yellow); }
 /* A cutoff as a race publishes it: the day, and the time on that day. */
 .cut-pick { display: flex; gap: 6px; align-items: center; min-width: 0; }
 .cut-pick select { flex: 1 1 7.5em; min-width: 0; width: auto; }
