@@ -66,7 +66,9 @@ const head = async () => {
     const name = document.querySelector('article.runner .runner-name');
     const n = name.getBoundingClientRect();
     const s = document.querySelector('article.runner .status-badge').getBoundingClientRect();
-    return { nameInside: n.right <= card.right + 0.5, badgeInside: s.right <= card.right + 0.5 && s.left >= card.left,
+    // Beside or below, the badge must never sit on top of the name.
+    const apart = s.left >= n.right - 0.5 || s.top >= n.bottom - 0.5 || s.bottom <= n.top + 0.5;
+    return { nameInside: n.right <= card.right + 0.5, badgeInside: s.right <= card.right + 0.5 && s.left >= card.left, apart,
       badgeBelow: s.top >= name.parentElement.getBoundingClientRect().bottom - 0.5, text: name.textContent,
       fits: document.documentElement.scrollWidth <= innerWidth };
   });
@@ -76,7 +78,9 @@ console.log('\na username for a name, on a phone');
 await setName('alexander.golik16');
 let h = await head();
 ok('the name stays on the card', h.nameInside, true);
-ok('and so does the badge, under it', [h.badgeInside, h.badgeBelow], [true, true]);
+// Under it, or beside it where it fits: since 2026-12-04 the badge is in
+// sentence case and narrower, so beside a long name is now often room enough.
+ok('and so does the badge, clear of the name', [h.badgeInside, h.apart], [true, true]);
 ok('the name reads as it was typed', h.text, 'alexander.golik16');
 ok('and the page does not scroll sideways', h.fits, true);
 

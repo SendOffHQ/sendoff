@@ -171,13 +171,13 @@ await setRunner({ legs: lap3() });
 await page.goto(BASE + `/racer.html?id=${SLUG}&runner=jason`);
 await page.waitForSelector('#act .rsplit', { timeout: 20000 });
 ok('the same two answers', (await page.$$eval('#act .rsplit .rbtn', bs => bs.map(x => x.innerText.replace(/\s+/g, ' ').trim()))),
-  ['BACK BY THE BELL Off on lap 4', "DIDN'T MAKE IT I'm out"]);
+  ['Back by the bell Off on lap 4', "Didn't make it I'm out"]);
 s0 = await yard(1.5);
 await setRunner({ legs: [{ index: 1, startTime: iso(s0), endTime: iso(s0 + 50 * M) }, { index: 2, startTime: iso(s0 + H), endTime: iso(s0 + 85 * M) }] });
 await page.goto(BASE + `/racer.html?id=${SLUG}&runner=jason`);
 await page.waitForSelector('#act .rbtn', { timeout: 20000 });
 ok('and between laps, the bell it goes on', (await page.$eval('#act .rbtn', x => x.innerText)).replace(/\s+/g, ' ').trim(),
-  `LAP 3 ON THE ${await clock(s0 + 2 * H)} BELL You go out with the bell`);
+  `Lap 3 on the ${await clock(s0 + 2 * H)} bell You go out with the bell`);
 ok('nothing on the screen is wider than the phone', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
 
 // Out takes two taps: the first only arms the button and says what the
@@ -195,7 +195,7 @@ await page.waitForTimeout(600);
 await page.click('#stop');
 ok('a deliberate second tap puts them out', !!(await until(async () => (await read('data.json')).runners[0].stoppedAt)), true);
 ok('with no dialog on the way', said, []);
-ok('and the screen says so, with a way back', [(await page.$eval('#act .rbtn', x => x.innerText.trim())), await page.locator('#unstop').count()], ['OUT', 1]);
+ok('and the screen says so, with a way back', [(await page.$eval('#act .rbtn', x => x.innerText.trim())), await page.locator('#unstop').count()], ['Out', 1]);
 
 console.log('\nand so does the split at the bell');
 s0 = await yard(3 + 10 / 60);
@@ -203,7 +203,7 @@ await setRunner({ legs: lap3() });
 await page.goto(BASE + `/racer.html?id=${SLUG}&runner=jason`);
 await page.waitForSelector('#by-out', { timeout: 20000 });
 await page.click('#by-out');
-ok('the first tap only asks', (await page.$eval('#by-out', x => x.innerText.replace(/\s+/g, ' ').trim())), "TAP AGAIN to confirm you're out");
+ok('the first tap only asks', (await page.$eval('#by-out', x => x.innerText.replace(/\s+/g, ' ').trim())), "Tap again to confirm you're out");
 await page.waitForTimeout(800);
 await page.click('#by-out');
 ok('the second puts them out at the bell', await until(async () => (await read('data.json')).runners[0].stoppedAt), iso(s0 + 3 * H));
