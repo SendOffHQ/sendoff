@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- DESIGN.md background, the near-black ground every page draws on. -->
+    <color name="ground">#0A0F14</color>
+</resources>

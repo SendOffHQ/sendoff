@@ -1,0 +1,12 @@
+// The SendOff Android app: a Trusted Web Activity, which opens sendoff.run
+// full screen in the phone's own Chrome. Everything the app does is the site;
+// a site deploy reaches the app at once, with no store release. See README.md.
+pluginManagement {
+    repositories { google(); mavenCentral(); gradlePluginPortal() }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories { google(); mavenCentral() }
+}
+rootProject.name = 'SendOff'
+include ':app'

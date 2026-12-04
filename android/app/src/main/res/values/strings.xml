@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SendOff</string>
+    <!-- ?app=android tells the site it is inside the app (lib/race-core.js). -->
+    <string name="launch_url">https://sendoff.run/app/?app=android</string>
+    <!-- The app's half of Digital Asset Links; the site's half is
+         /.well-known/assetlinks.json. -->
+    <string name="asset_statements" translatable="false">
+        [{ \"relation\": [\"delegate_permission/common.handle_all_urls\"],
+           \"target\": { \"namespace\": \"web\", \"site\": \"https://sendoff.run\" } }]
+    </string>
+</resources>

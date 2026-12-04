@@ -134,6 +134,43 @@ ok('says the plan and when it renews', (await rows())[0][1].startsWith('Pro, by 
 ok('offers to manage it, and no second checkout', [await page.isVisible('[data-acct-billing]'),
   await page.$$eval('[data-acct-upgrade]', e => e.length)], [true, 0]);
 
+// Inside the Android app (2026-12-04): Play's rules say a subscription is
+// bought through Play there, so the plan is shown and nothing is sold, and
+// Install app is not offered. Only for the app's own session.
+console.log('\ninside the Android app');
+await page.evaluate(async () => { await fetch('/api/billing-on'); });
+await page.goto(BASE + '/profile.html?app=android');
+await page.waitForSelector('.account-menu-btn', { timeout: 15000 });
+await page.click('.account-menu-btn');
+ok('no Install app, even where an Android phone would get it', await page.evaluate(() => {
+  const plain = Race.install.platform;
+  Race.install.platform = () => 'android';
+  const inApp = Race.install.offered();
+  sessionStorage.removeItem('sendoff-app');
+  const history = window.location.search;
+  return [inApp, history.includes('app=android')];
+}), [false, true]);
+await page.goto(BASE + '/profile.html?app=android');
+await page.waitForSelector('.account-menu-btn', { timeout: 15000 });
+ok('while the same phone in the browser would', await page.evaluate(() => {
+  sessionStorage.removeItem('sendoff-app');
+  history.replaceState(null, '', location.pathname);
+  Race.install.platform = () => 'android';
+  return Race.install.offered();
+}), true);
+await page.goto(BASE + '/profile.html?app=android');
+await page.waitForSelector('.account-menu-btn', { timeout: 15000 });
+await page.click('.account-menu-btn');
+await page.click('[data-act="account"]');
+await page.waitForSelector('.modal-box .acct-row', { timeout: 10000 });
+await page.waitForTimeout(500);
+ok('the plan is shown, with nothing to buy', [(await rows())[0][0], await page.$$eval('[data-acct-upgrade]', e => e.length)], ['Plan', 0]);
+const fresh = await ctx.newPage();
+await fresh.goto(BASE + '/profile.html');
+await fresh.waitForSelector('.account-menu-btn', { timeout: 15000 });
+ok('a new tab, as in the browser, is not the app', await fresh.evaluate(() => Race.app.kind()), null);
+await fresh.close();
+
 // Deleting your own account (2026-12-04), which both app stores require.
 console.log('\ndeleting your own account');
 await openAccount();
