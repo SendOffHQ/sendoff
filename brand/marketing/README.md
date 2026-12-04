@@ -43,10 +43,13 @@ upward, toward a face rather than a chest.
 If the file is ever missing, the page falls back to a monogram rather than a
 broken image, so it degrades to something that looks intentional.
 
-## `sunrise.jpg`
+## `hero-sangre.jpg` and `course-*.jpg`
 
-The landing page's hero: Jason at sunrise beside the American River during
-Rio del Lago 100, from `brand/social/photos/rio-del-lago-runner.jpg`, resized
-to 960 wide and re-encoded with no EXIF. The phone that took it wrote GPS into
-the original; those copies in `brand/social/photos/` were re-saved without it
-too, though older commits still hold them.
+The landing page's hero and its strip of course photos. All are photos Jason
+uploaded to the photo strips of his own races (Sangre de Cristo 100 and Rio del
+Lago 100), downloaded from `media.sendoff.run`, cropped and re-encoded with no
+metadata. Each file name says which race, and the captions on the page say no
+more than that.
+
+Not from `brand/social/photos/rio-del-lago-runner*.jpg`: despite the name,
+those are not from Rio del Lago.

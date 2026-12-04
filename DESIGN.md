@@ -294,8 +294,9 @@ Sizes:
 The site root (`index.html`) sells the product, so it gets things the app never does, and only
 these:
 
-- **Real photographs, never stock.** The hero is Jason at sunrise during Rio del Lago, and the
-  founder section his trail selfie. Strip every photo's metadata before it is committed (see
+- **Real photographs, never stock.** The hero is Jason at the Sangre de Cristo 100, the strip
+  under the steps is his course photos from Sangre and Rio del Lago, all taken from those races'
+  own photo strips, and the founder section is his trail selfie. Caption only what is known. Strip every photo's metadata before it is committed (see
   `brand/marketing/README.md`), and use only photos of Jason, or of people who have said yes.
 - **The app's own screens**, taken by `npm run shots`, in a plain rounded phone frame.
 - **Text and picture side by side, alternating**, rather than one centred column split by hairlines.

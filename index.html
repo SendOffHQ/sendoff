@@ -31,7 +31,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- The app's own stylesheet, so the page in front of the product is drawn
      with the product's palette and type rather than a lookalike of them. -->
-<link rel="stylesheet" href="/lib/race-theme.css?v=f59f742d">
+<link rel="stylesheet" href="/lib/race-theme.css?v=2a58426e">
 <style>
   /* Mobile first: everything below is written for a phone, and the two
      breakpoints at the bottom widen it. The theme sheet sets the ground, the
@@ -60,8 +60,8 @@
   .lp-open:hover { border-color: var(--accent); color: var(--accent); }
 
   /* ---------- hero ----------
-     Words on one side, a real photograph on the other: Jason at sunrise on
-     the American River during Rio del Lago, the race SendOff was crewing. */
+     Words on one side, a real photograph on the other: Jason at the
+     Sangre de Cristo 100, from that race's own photo strip. */
   .hero { display: grid; gap: 28px; padding: 28px 0 8px; align-items: center; }
   .kicker {
     font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
@@ -94,7 +94,7 @@
   .hero-photo { margin: 0; position: relative; }
   .hero-photo img {
     display: block; width: 100%; aspect-ratio: 4 / 5; max-height: 560px; object-fit: cover;
-    object-position: 58% 40%; border-radius: 14px; box-shadow: var(--lp-shadow);
+    object-position: 70% 40%; border-radius: 14px; box-shadow: var(--lp-shadow);
   }
   .hero-photo figcaption { margin-top: 10px; font-size: 13px; color: var(--text-muted); }
 
@@ -154,6 +154,12 @@
   }
   ol.steps b { display: block; font-size: 17px; margin-bottom: 6px; }
   ol.steps p { font-size: 15px; line-height: 1.55; color: var(--text-dim); }
+
+  /* ---------- photographs from the course ---------- */
+  .course-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 28px; }
+  .course-strip figure { margin: 0; }
+  .course-strip img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
+  .course-strip figcaption { margin-top: 6px; font-size: 13px; color: var(--text-muted); }
 
   /* ---------- founder ---------- */
   .founder { display: grid; gap: 28px; align-items: start; }
@@ -232,6 +238,7 @@
     .feature { grid-template-columns: 1fr 1fr; gap: 56px; }
     .feature.flip .shot-col { order: 2; }
     ol.steps { grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .course-strip { grid-template-columns: repeat(4, 1fr); gap: 14px; }
     .founder { grid-template-columns: 320px 1fr; gap: 48px; }
     .beta-grid { grid-template-columns: 1fr 1fr; gap: 48px; }
     section { padding: 80px 0 8px; }
@@ -274,9 +281,9 @@
         link can follow along, and every public race stays readable forever.</p>
     </div>
     <figure class="hero-photo">
-      <img src="/brand/marketing/sunrise.jpg" width="960" height="1200"
-           alt="Jason, who built SendOff, smiling in a running vest at sunrise beside the American River during the Rio del Lago 100.">
-      <figcaption>Sunrise at Rio del Lago 100, mile 30 or so.</figcaption>
+      <img src="/brand/marketing/hero-sangre.jpg" width="900" height="1125"
+           alt="Jason, who built SendOff, smiling in a running vest on a footbridge over a mountain creek during the Sangre de Cristo 100.">
+      <figcaption>Jason at the Sangre de Cristo 100, September 2026.</figcaption>
     </figure>
   </div>
 
@@ -358,7 +365,24 @@
     </ol>
   </section>
 
-    <section id="founder">
+    <!-- Photographs Jason took on course and posted to the races' own photo
+       strips. Square crops; the captions say which race, and nothing more. -->
+  <section id="course" aria-labelledby="course-h">
+    <p class="eyebrow">From the course</p>
+    <h2 id="course-h">Photos from the races SendOff has crewed</h2>
+    <div class="course-strip">
+      <figure><img src="/brand/marketing/course-sangre-dawn.jpg" width="720" height="720" loading="lazy"
+        alt="A rocky trail through yellowing scrub at dawn, a wide valley and far mountains below."><figcaption>Sangre de Cristo 100</figcaption></figure>
+      <figure><img src="/brand/marketing/course-rio-sunrise.jpg" width="720" height="720" loading="lazy"
+        alt="Runners climbing a golden grass hill toward an oak tree, the sun rising behind it."><figcaption>Rio del Lago 100</figcaption></figure>
+      <figure><img src="/brand/marketing/course-sangre-aspens.jpg" width="720" height="720" loading="lazy"
+        alt="Golden aspens and pines across a valley, a dead tree in front, a mountain under white clouds."><figcaption>Sangre de Cristo 100</figcaption></figure>
+      <figure><img src="/brand/marketing/course-rio-canyon.jpg" width="720" height="720" loading="lazy"
+        alt="The American River running white through a forested canyon, seen from the trail above."><figcaption>Rio del Lago 100</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="founder">
     <p class="eyebrow">Who built it</p>
     <div class="founder">
       <div class="portrait" id="portrait">

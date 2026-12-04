@@ -41,7 +41,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lib/race-theme.css?v=f59f742d">
+<link rel="stylesheet" href="lib/race-theme.css?v=2a58426e">
 <link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css" />
 <style>
   .cutoffs {
@@ -277,6 +277,12 @@
   }
 
   .legs-section { padding: 20px 28px 28px; }
+  /* On a phone the page gutter, the card and each section's own padding
+     stacked up to about 45px a side, a quarter of the screen. The card's edge
+     is gutter enough on its own. After the rules it narrows, so it wins. */
+  @media (max-width: 600px) {
+    .runner-head, .intake, .legs-section { padding-left: 14px; padding-right: 14px; }
+  }
   .legs-head {
     display: flex; justify-content: space-between;
     align-items: center; margin-bottom: 14px;

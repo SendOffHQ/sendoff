@@ -1001,7 +1001,7 @@ label.field > .hint {
   align-items: center; font-size: 12px;
 }
 @media (max-width: 700px) {
-  .seg-row { grid-template-columns: 28px minmax(0, 1fr) auto; }
+  .seg-row { grid-template-columns: 24px minmax(0, 1fr) auto; padding: 10px 4px; gap: 8px; }
   .seg-row .col-cut, .seg-row .col-pit { display: none; }
 }
 .seg-row:last-child { border-bottom: none; }
