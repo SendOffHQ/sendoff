@@ -59,7 +59,7 @@ const prevented = await page.evaluate(() => {
   window.dispatchEvent(e);
   return e.defaultPrevented;
 });
-ok('then it is in the menu, low down, above signing out', (await items(page)).slice(-3), ['Send feedback', 'Install app', 'Sign out']);
+ok('then it is in the menu, low down, above signing out', (await items(page)).slice(-3), ['Theme: Dark', 'Install app', 'Sign out']);
 ok('and the browser\'s own bar is held back for it', prevented, true);
 await page.click('.account-menu-btn');
 await page.click('.account-menu-item[data-act="install"]');
@@ -70,7 +70,7 @@ await ctx.close();
 
 console.log('\nan iPhone');
 ({ ctx, page } = await open({ ...devices['iPhone 13'] }));
-ok('offered with no browser help', (await items(page)).slice(-3), ['Send feedback', 'Install app', 'Sign out']);
+ok('offered with no browser help', (await items(page)).slice(-3), ['Theme: Dark', 'Install app', 'Sign out']);
 await page.click('.account-menu-btn');
 await page.click('.account-menu-item[data-act="install"]');
 await page.waitForSelector('.install-steps');
