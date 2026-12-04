@@ -5,8 +5,9 @@
 // read in the dark and the sun. Chart text counts at the size it is drawn, so
 // a chart scaled down to a phone cannot shrink its labels out of sight.
 //
-//   node test/legibility.mjs            checks
-//   node test/legibility.mjs --list     prints every offender, for fixing
+//   node test/legibility.mjs                checks, in the dark theme
+//   node test/legibility.mjs --light        the same, in the light theme (2026-12-04)
+//   node test/legibility.mjs --list         prints every offender, for fixing
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import net from 'node:net'; import fs from 'node:fs';
@@ -15,6 +16,7 @@ const SLUG = 'zz-fixture-unlisted';
 const PIN = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 const LIST = process.argv.includes('--list');
 const MIN_PX = 11;
+const THEME = process.argv.includes('--light') ? 'light' : 'dark';
 
 const listening = () => new Promise(r => { const s = net.connect(8787,'127.0.0.1');
   const d=v=>{s.destroy();r(v)}; s.once('connect',()=>d(true)); s.once('error',()=>d(false)); setTimeout(()=>d(false),500); });
@@ -37,6 +39,12 @@ await page.evaluate(base => {
     email: 'crew@example.com', role: 'admin', expiresAt: Date.now() + 7 * 24 * 3600e3 }));
   localStorage.setItem('race-hub-tutorial-v1', JSON.stringify({ racer: 99, pit: 99, race: 99, settings: 99 }));
 }, BASE);
+await page.evaluate(t => {
+  localStorage.setItem('sendoff-theme', t);
+  // The hub's first-visit welcome would sit over the cards it is checking.
+  localStorage.setItem('race-hub-intro-v1', '1');
+}, THEME);
+console.log(`\n${THEME} theme`);
 const api = (path, body) => page.evaluate(async ([path, body]) => {
   if (!body) {
     const r = await (await fetch(`/api/get?path=${path}`, { headers: { Authorization: 'Bearer stub' } })).json();
@@ -64,7 +72,16 @@ const runner = data.runners[0].id;
 // the colour behind it, worked out by laying each background up the tree over
 // the one beneath, with the opacity of everything on the way.
 const measure = () => page.evaluate((MIN) => {
-  const rgba = (s) => { const m = s.match(/[\d.]+/g) || [0, 0, 0, 0]; return [+m[0], +m[1], +m[2], m[3] === undefined ? 1 : +m[3]]; };
+  // rgb()/rgba(), and color(srgb r g b / a), which is how a color-mix() is
+  // reported: channels 0 to 1, alpha after a slash (2026-12-04, light mode).
+  const rgba = (s) => {
+    if (/^color\(srgb/.test(s)) {
+      const [rgb, a] = s.slice(s.indexOf('srgb') + 4, s.lastIndexOf(')')).split('/');
+      const v = rgb.trim().split(/\s+/).map(Number);
+      return [v[0] * 255, v[1] * 255, v[2] * 255, a === undefined ? 1 : +a];
+    }
+    const m = s.match(/[\d.]+/g) || [0, 0, 0, 0]; return [+m[0], +m[1], +m[2], m[3] === undefined ? 1 : +m[3]];
+  };
   const over = (top, under) => { const a = top[3]; return [0, 1, 2].map(i => top[i] * a + under[i] * (1 - a)).concat(1); };
   const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
     return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
@@ -77,7 +94,8 @@ const measure = () => page.evaluate((MIN) => {
       const c = rgba(cs.backgroundColor); if (c[3] > 0) layers.push(c);
       if (c[3] >= 1) break;
     }
-    let bg = [10, 15, 20, 1];
+    let bg = rgba(getComputedStyle(document.documentElement).backgroundColor);
+    if (bg[3] < 1) bg = [10, 15, 20, 1];
     for (const l of layers.reverse()) bg = over(l, bg);
     return { bg, photo };
   };

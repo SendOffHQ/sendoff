@@ -28,9 +28,77 @@
   --signal: #0fb8bf;          /* on dark grounds (the app) */
   --signal-on-light: #0a8b92; /* on cream / white (print, marketing) */
   --beam: #5efdf6;            /* glow only: 1.2:1 on white, never a surface */
+  /* The body's two faint corner glows; none on the light ground. */
+  --glow-a: rgba(15, 184, 191, 0.10);
+  --glow-b: rgba(94, 253, 246, 0.045);
+  /* The wordmark's two inks, here as well as on .wordmark, so a logo drawn
+     anywhere (the hub's welcome box, a dialog) follows the theme. */
+  --wm-signal: var(--signal);
+  --wm-letter: var(--text);
   /* The browser's own controls (date pickers, number spinners, scrollbars,
      autofill) are drawn for a dark page, not white boxes on it. */
   color-scheme: dark;
+}
+
+/* Light (2026-12-04): picked from the menu (Race.theme), or Auto with the
+   phone in light mode. Every ink holds 4.5:1 on every ground here, as the
+   dark set does (test/legibility.mjs checks both). The pace colours are the
+   same hues, deeper: the dark set's are pale on purpose and would wash out
+   on white. The two blocks are the same values; CSS has no way to say
+   "this, or that media query" for one set of custom properties. */
+:root[data-theme="light"] {
+  --bg: #f4f1ea;
+  --bg-elevated: #fbfaf6;
+  --bg-card: #ffffff;
+  --border: #ddd6c8;
+  --border-bright: #b9b0a0;
+  --text: #121a1f;
+  --text-dim: #3a4750;
+  --text-muted: #56656e;
+  --accent: #056066;
+  --accent-glow: rgba(5, 96, 102, 0.12);
+  --accent-ink: #ffffff;
+  --accent-hot: #034b50;
+  --green: #13703f;
+  --green-glow: rgba(19, 112, 63, 0.12);
+  --yellow: #9a4a00;
+  --red: #b5262c;
+  --blue: #3b5d86;
+  --upcoming: #6a3fc7;
+  --upcoming-ink: #ffffff;
+  --signal: #08767c;
+  --wm-signal: #08767c;
+  --wm-letter: #121a1f;
+  --glow-a: transparent;
+  --glow-b: transparent;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme="auto"] {
+    --bg: #f4f1ea;
+    --bg-elevated: #fbfaf6;
+    --bg-card: #ffffff;
+    --border: #ddd6c8;
+    --border-bright: #b9b0a0;
+    --text: #121a1f;
+    --text-dim: #3a4750;
+    --text-muted: #56656e;
+    --accent: #056066;
+    --accent-glow: rgba(5, 96, 102, 0.12);
+    --accent-ink: #ffffff;
+    --accent-hot: #034b50;
+    --green: #13703f;
+    --green-glow: rgba(19, 112, 63, 0.12);
+    --yellow: #9a4a00;
+    --red: #b5262c;
+    --blue: #3b5d86;
+    --upcoming: #6a3fc7;
+    --upcoming-ink: #ffffff;
+    --signal: #08767c;
+    --glow-a: transparent;
+    --glow-b: transparent;
+    color-scheme: light;
+  }
 }
 @media print { :root { color-scheme: light; } }
 
@@ -198,8 +266,8 @@ html, body {
 }
 body {
   background-image:
-    radial-gradient(circle at 15% 0%, rgba(15, 184, 191, 0.10) 0%, transparent 42%),
-    radial-gradient(circle at 85% 100%, rgba(94, 253, 246, 0.045) 0%, transparent 40%);
+    radial-gradient(circle at 15% 0%, var(--glow-a) 0%, transparent 42%),
+    radial-gradient(circle at 85% 100%, var(--glow-b) 0%, transparent 40%);
   background-attachment: fixed;
   padding: 32px 40px 80px;
 }
@@ -276,7 +344,7 @@ h1.site em { font-style: italic; color: var(--accent); font-weight: 600; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .btn.primary:hover:not(:disabled) { background: var(--accent-hot); border-color: var(--accent-hot); }
 .btn.danger { color: var(--red); border-color: var(--red); }
-.btn.danger:hover:not(:disabled) { background: rgba(229,72,77,0.10); }
+.btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--red) 10%, transparent); }
 
 /* A save button reporting on itself. See Race.saveBtn.
 
@@ -286,13 +354,13 @@ h1.site em { font-style: italic; color: var(--accent); font-weight: 600; }
    It is still disabled, and still says so with the cursor. */
 .btn.is-busy, .btn.is-busy:disabled { opacity: 0.75; cursor: progress; }
 .btn.is-saved {
-  background: rgba(110, 231, 168, 0.14);
+  background: color-mix(in srgb, var(--green) 14%, transparent);
   border-color: var(--green); color: var(--green);
 }
 .btn.primary.is-saved { background: var(--green); border-color: var(--green); color: #07231a; }
 /* Held through the hover state too. Saved is an answer, and a button that
    un-answers itself because a mouse is resting on it is worse than no answer. */
-.btn.is-saved:hover:not(:disabled) { background: rgba(110, 231, 168, 0.14); }
+.btn.is-saved:hover:not(:disabled) { background: color-mix(in srgb, var(--green) 14%, transparent); }
 .btn.primary.is-saved:hover:not(:disabled) { background: var(--green); border-color: var(--green); }
 
 footer.site {
@@ -499,12 +567,12 @@ header.site { position: relative; }
 @media print { .modal-overlay { display: none !important; } }
 
 .error-banner {
-  background: rgba(229, 72, 77, 0.10); border: 1px solid var(--red);
+  background: color-mix(in srgb, var(--red) 10%, transparent); border: 1px solid var(--red);
   color: var(--red); padding: 16px; border-radius: 4px; margin-bottom: 24px;
   font-family: 'JetBrains Mono', monospace; font-size: 12px;
 }
 .info-banner {
-  background: rgba(138, 169, 208, 0.08); border: 1px solid var(--blue);
+  background: color-mix(in srgb, var(--blue) 8%, transparent); border: 1px solid var(--blue);
   color: var(--blue); padding: 14px; border-radius: 4px; margin-bottom: 24px;
   font-family: 'JetBrains Mono', monospace; font-size: 12px;
 }
@@ -693,7 +761,7 @@ label.field > .hint {
 }
 .access-invite-result, .access-share-result {
   margin-top: 10px; padding: 10px 12px;
-  background: var(--bg-elevated); border: 1px solid rgba(110, 231, 168, 0.4);
+  background: var(--bg-elevated); border: 1px solid color-mix(in srgb, var(--green) 40%, transparent);
   border-radius: 4px;
   font-family: 'JetBrains Mono', monospace; font-size: 11px;
   word-break: break-all;
@@ -815,7 +883,7 @@ label.field > .hint {
   color: var(--text); font: 13px 'JetBrains Mono', monospace; cursor: pointer;
   text-transform: none; letter-spacing: normal; }
 .ax-suggest button:first-child { border-top: 0; }
-.ax-suggest button:hover, .ax-suggest button:focus-visible { background: rgba(15, 184, 191, 0.08); color: var(--accent); }
+.ax-suggest button:hover, .ax-suggest button:focus-visible { background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent); }
 .ax-suggest button span { color: var(--text-muted); font-family: 'IBM Plex Sans', sans-serif; margin-left: 6px; }
 .ax-suggest[hidden] { display: none; }
 .signin-or { display: flex; align-items: center; gap: 10px; margin: 14px 0 12px;
@@ -857,7 +925,7 @@ label.field > .hint {
   width: 100%; height: auto; display: block; margin-top: 10px;
   background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px;
 }
-.course-elev .elev-area { fill: rgba(15, 184, 191, 0.16); stroke: none; }
+.course-elev .elev-area { fill: color-mix(in srgb, var(--accent) 16%, transparent); stroke: none; }
 .course-elev .elev-line { fill: none; stroke: #0fb8bf; stroke-width: 1.6; }
 .course-elev .elev-aid-line { stroke-dasharray: 3 3; }
 .course-elev .elev-grid { stroke: var(--border); stroke-width: 1; }
@@ -874,7 +942,7 @@ label.field > .hint {
 .runner-dot { animation: runnerPulse 2s ease-in-out infinite; }
 @keyframes runnerPulse { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: 0.35; } }
 .leaflet-tooltip.runner-dot-label {
-  background: rgba(10, 15, 20, 0.85); border: none; box-shadow: none;
+  background: color-mix(in srgb, var(--bg) 88%, transparent); border: none; box-shadow: none;
   color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 11px;
 }
 .leaflet-tooltip.runner-dot-label::before { display: none; }
@@ -903,11 +971,11 @@ label.field > .hint {
 .leg-cell .n { font-size: 11px; color: var(--text-muted); margin-bottom: 2px; }
 .leg-cell .n .lp { margin-left: 3px; color: var(--accent); }
 .leg-cell .t { font-size: 11px; font-weight: 700; }
-.leg-cell.done { background: rgba(110, 231, 168, 0.08); border-color: rgba(110, 231, 168, 0.4); }
+.leg-cell.done { background: color-mix(in srgb, var(--green) 8%, transparent); border-color: color-mix(in srgb, var(--green) 40%, transparent); }
 .leg-cell.done .t { color: var(--green); }
-.leg-cell.slow { background: rgba(255, 176, 122, 0.08); border-color: rgba(255, 176, 122, 0.4); }
+.leg-cell.slow { background: color-mix(in srgb, var(--yellow) 8%, transparent); border-color: color-mix(in srgb, var(--yellow) 40%, transparent); }
 .leg-cell.slow .t { color: var(--yellow); }
-.leg-cell.danger { background: rgba(229, 72, 77, 0.08); border-color: rgba(229, 72, 77, 0.4); }
+.leg-cell.danger { background: color-mix(in srgb, var(--red) 8%, transparent); border-color: color-mix(in srgb, var(--red) 40%, transparent); }
 .leg-cell.danger .t { color: var(--red); }
 .leg-cell.current { background: var(--accent-glow); border-color: var(--accent); }
 .leg-cell.current .t { color: var(--accent); }
@@ -939,7 +1007,7 @@ label.field > .hint {
 .seg-row .col-dur { color: var(--text); white-space: nowrap; min-width: 60px; }
 .seg-row .col-cut { color: var(--text-muted); font-size: 11px; }
 .seg-row .col-pit { color: var(--text-dim); font-size: 11px; }
-.seg-row.done { background: rgba(110, 231, 168, 0.05); }
+.seg-row.done { background: color-mix(in srgb, var(--green) 5%, transparent); }
 .seg-row.done .col-dur { color: var(--green); }
 .seg-row.current { background: var(--accent-glow); }
 .seg-row.current .col-dur { color: var(--accent); }

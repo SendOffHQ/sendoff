@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<script>/* The saved theme, before anything is drawn: Race.theme in lib/race-core.js. */try{document.documentElement.dataset.theme=localStorage.getItem("sendoff-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <!-- This page answers to two addresses: race.html?id=<slug>, and
      /races/<slug>/ when the service worker serves it there with no signal.
@@ -40,7 +41,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lib/race-theme.css?v=4d88ddfa">
+<link rel="stylesheet" href="lib/race-theme.css?v=b6331617">
 <link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css" />
 <style>
   .cutoffs {
@@ -106,7 +107,7 @@
   }
   .fc-ratio:hover { color: var(--text); border-color: var(--border-bright); }
   .fc-ratio[aria-pressed="true"] {
-    background: rgba(15,184,191,0.14); color: var(--accent); border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); border-color: var(--accent);
   }
   .fc-ratio:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -131,12 +132,12 @@
 
   .runner-head-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
   .finish-card-btn {
-    background: rgba(15,184,191,0.12); color: var(--accent);
-    border: 1px solid rgba(15,184,191,0.45); border-radius: 3px;
+    background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 3px;
     font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
     letter-spacing: 0.14em; text-transform: uppercase; padding: 6px 11px; cursor: pointer;
   }
-  .finish-card-btn:hover { background: rgba(15,184,191,0.22); border-color: var(--accent); }
+  .finish-card-btn:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
   .finish-card-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   /* Wraps, so a name too long to share the line with the badge puts the
@@ -315,7 +316,7 @@
     border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer;
   }
   .react-chip span { font-family: 'JetBrains Mono', monospace; font-size: 11px; margin-left: 3px; color: var(--text-muted); }
-  .react-chip.mine, .react-pick button.mine { border-color: var(--accent); background: rgba(15,184,191,0.14); }
+  .react-chip.mine, .react-pick button.mine { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
   .react-chip.mine span { color: var(--accent); }
   .react-add { color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-size: 11px; }
   .react-pick { display: flex; flex-wrap: wrap; gap: 4px; flex-basis: 100%; }
@@ -515,8 +516,8 @@
 <script src="lib/demo.js?v=68e3cb36"></script>
 <script src="vendor/leaflet-1.9.4/leaflet.js"></script>
 <script src="lib/finish-card.js?v=8a2565f0"></script>
-<script src="lib/course-view.js?v=e062d140"></script>
-<script src="lib/race-core.js?v=7399544b"></script>
+<script src="lib/course-view.js?v=7e65fe6b"></script>
+<script src="lib/race-core.js?v=63d32172"></script>
 <script>
   const slug = Race.qs('id');
 

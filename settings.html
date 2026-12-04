@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<script>/* The saved theme, before anything is drawn: Race.theme in lib/race-core.js. */try{document.documentElement.dataset.theme=localStorage.getItem("sendoff-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="theme-color" content="#0a0f14" />
@@ -34,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lib/race-theme.css?v=4d88ddfa">
+<link rel="stylesheet" href="lib/race-theme.css?v=b6331617">
 <style>
   body { padding: 20px 16px 32px; }
   .wrap { max-width: 860px; margin: 0 auto; }
@@ -74,7 +75,7 @@
   .editor.collapsed .editor-toggle::before { content: '▶ '; }
   .editor-body { margin-top: 16px; }
   .editor-warn {
-    background: rgba(255, 176, 122, 0.08); border: 1px solid rgba(255, 176, 122, 0.4);
+    background: color-mix(in srgb, var(--yellow) 8%, transparent); border: 1px solid color-mix(in srgb, var(--yellow) 40%, transparent);
     color: var(--yellow); padding: 10px 12px; border-radius: 4px;
     font-size: 11px; margin-bottom: 12px;
   }
@@ -293,7 +294,7 @@
     font-family: inherit; font-size: 13px; line-height: 1.5;
   }
   .toast.error { color: var(--red); border-color: var(--red); }
-  .toast.ok { color: var(--green); border-color: rgba(110,231,168,0.4); }
+  .toast.ok { color: var(--green); border-color: color-mix(in srgb, var(--green) 40%, transparent); }
   /* A choice that is a sentence: the box, then what it does. */
   .check-row { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--text-dim); line-height: 1.5; }
   .check-row input[type="checkbox"] { width: 20px; height: 20px; flex: 0 0 auto; margin: 2px 0 0; accent-color: var(--accent); }
@@ -649,7 +650,7 @@
 
 <div id="toast" role="status" aria-live="polite" style="display:none;"></div>
 
-<script src="lib/race-core.js?v=7399544b"></script>
+<script src="lib/race-core.js?v=63d32172"></script>
 <script>
   const slug = Race.qs('id');
   if (!slug) { window.location = '/app/'; }

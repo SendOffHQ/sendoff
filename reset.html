@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<script>/* The saved theme, before anything is drawn: Race.theme in lib/race-core.js. */try{document.documentElement.dataset.theme=localStorage.getItem("sendoff-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>SendOff · Reset Password</title>
 <link rel="icon" href="brand/sendoff-favicon.svg" type="image/svg+xml">
@@ -33,7 +34,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lib/race-theme.css?v=4d88ddfa">
+<link rel="stylesheet" href="lib/race-theme.css?v=b6331617">
 <style>
   .wrap { max-width: 480px; margin: 60px auto; padding: 0 20px; }
   .card {
@@ -65,12 +66,12 @@
   .btn-row { display: flex; gap: 10px; align-items: center; margin-top: 8px; }
   .hint { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
   .ok {
-    background: rgba(110, 231, 168, 0.08); border: 1px solid rgba(110, 231, 168, 0.4);
+    background: color-mix(in srgb, var(--green) 8%, transparent); border: 1px solid color-mix(in srgb, var(--green) 40%, transparent);
     border-radius: 4px; padding: 14px 16px; margin-top: 18px;
     font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--green);
   }
   .err {
-    background: rgba(229, 72, 77, 0.06); border: 1px solid rgba(229, 72, 77, 0.4);
+    background: color-mix(in srgb, var(--red) 6%, transparent); border: 1px solid color-mix(in srgb, var(--red) 40%, transparent);
     border-radius: 4px; padding: 14px 16px; margin-top: 18px;
     font-size: 12px; color: var(--red);
   }
@@ -134,7 +135,7 @@
   </div>
 </div>
 
-<script src="lib/race-core.js?v=7399544b"></script>
+<script src="lib/race-core.js?v=63d32172"></script>
 <script>
   function escapeHtml(s) {
     return String(s == null ? '' : s)

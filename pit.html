@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<script>/* The saved theme, before anything is drawn: Race.theme in lib/race-core.js. */try{document.documentElement.dataset.theme=localStorage.getItem("sendoff-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="theme-color" content="#0a0f14" />
@@ -35,7 +36,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css" />
-<link rel="stylesheet" href="lib/race-theme.css?v=4d88ddfa">
+<link rel="stylesheet" href="lib/race-theme.css?v=b6331617">
 <style>
   body { padding: 20px 16px 32px; }
   .wrap { max-width: 860px; margin: 0 auto; }
@@ -55,9 +56,9 @@
     border-radius: 6px; overflow: hidden; position: relative;
     transition: border-color 0.3s ease;
   }
-  .runner.course { border-color: rgba(15, 184, 191, 0.5); }
-  .runner.pit    { border-color: rgba(110, 231, 168, 0.4); }
-  .runner.done   { border-color: rgba(138, 169, 208, 0.4); }
+  .runner.course { border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+  .runner.pit    { border-color: color-mix(in srgb, var(--green) 40%, transparent); }
+  .runner.done   { border-color: color-mix(in srgb, var(--blue) 40%, transparent); }
   /* The racer's own colour along the top, as on the race page and the
      charts, so a crew with several racers knows whose card it is at a
      glance. Where they are is still the border, the badge and the timer. */
@@ -170,11 +171,11 @@
   .big-btn:active { transform: scale(0.98); background: #2a2e38; }
   .big-btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .big-btn.out {
-    background: linear-gradient(180deg, rgba(15, 184, 191, 0.18), rgba(15, 184, 191, 0.06));
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 18%, transparent), color-mix(in srgb, var(--accent) 6%, transparent));
     color: var(--accent);
   }
   .big-btn.in {
-    background: linear-gradient(180deg, rgba(110, 231, 168, 0.18), rgba(110, 231, 168, 0.06));
+    background: linear-gradient(180deg, color-mix(in srgb, var(--green) 18%, transparent), color-mix(in srgb, var(--green) 6%, transparent));
     color: var(--green);
   }
 
@@ -182,11 +183,11 @@
      it went, the one button is two. Neither is guessed: the crew says. */
   .big-split { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); }
   .big-split .big-btn { padding: 20px 10px; font-size: 14px; }
-  .big-btn.gone { background: rgba(255, 115, 119, 0.08); color: var(--red); }
-  .big-btn.gone:hover { background: rgba(255, 115, 119, 0.14); }
+  .big-btn.gone { background: color-mix(in srgb, var(--red) 8%, transparent); color: var(--red); }
+  .big-btn.gone:hover { background: color-mix(in srgb, var(--red) 14%, transparent); }
   /* Armed: the first tap only asks; the words say what the second will do. */
-  .big-btn.gone.armed { background: rgba(255, 115, 119, 0.24); box-shadow: inset 0 0 0 1px var(--red); }
-  .btn.armed { color: var(--red); border-color: var(--red); background: rgba(255, 115, 119, 0.08); }
+  .big-btn.gone.armed { background: color-mix(in srgb, var(--red) 24%, transparent); box-shadow: inset 0 0 0 1px var(--red); }
+  .btn.armed { color: var(--red); border-color: var(--red); background: color-mix(in srgb, var(--red) 8%, transparent); }
   .bell-line { padding: 8px 16px; background: var(--bg-elevated); font-family: 'JetBrains Mono', monospace;
     font-size: 12px; color: var(--text-dim); border-top: 1px solid var(--border); }
   .bell-line .k { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
@@ -205,7 +206,7 @@
   .skip-btn .d { display: block; font-size: 12px; color: var(--text-muted); margin-top: 3px; }
   .skip-btn:hover { color: var(--yellow); border-color: var(--yellow); }
   /* Armed: the first tap only asks, the second skips. */
-  .skip-btn.armed { color: var(--yellow); border: 1px solid var(--yellow); background: rgba(255, 196, 0, 0.08); }
+  .skip-btn.armed { color: var(--yellow); border: 1px solid var(--yellow); background: color-mix(in srgb, var(--yellow) 8%, transparent); }
   .skip-btn.armed .d { color: var(--text); }
   .skip-note { color: var(--yellow); font-family: 'JetBrains Mono', monospace; font-size: 11px; margin-bottom: 8px; }
   .skip-note:last-child { margin-bottom: 0; }
@@ -287,7 +288,7 @@
     z-index: 50;
   }
   .toast.error { color: var(--red); border-color: var(--red); }
-  .toast.ok { color: var(--green); border-color: rgba(110,231,168,0.4); }
+  .toast.ok { color: var(--green); border-color: color-mix(in srgb, var(--green) 40%, transparent); }
 </style>
 </head>
 <body>
@@ -336,8 +337,8 @@
      browser, and only when this page was opened for it. -->
 <script src="lib/demo.js?v=68e3cb36"></script>
 <script src="vendor/leaflet-1.9.4/leaflet.js"></script>
-<script src="lib/race-core.js?v=7399544b"></script>
-<script src="lib/course-view.js?v=e062d140"></script>
+<script src="lib/race-core.js?v=63d32172"></script>
+<script src="lib/course-view.js?v=7e65fe6b"></script>
 <script>
   const slug = Race.qs('id');
   if (!slug) { window.location = '/app/'; }

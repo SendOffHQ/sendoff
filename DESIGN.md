@@ -202,6 +202,30 @@ These are deliberate and they stay:
 - `color-scheme: dark` is set on the root, so date pickers, spinners, scrollbars and autofill
   are drawn dark. Print switches it back to light.
 
+### Light mode
+
+Dark is the default and the brand. Light (2026-12-04) is a choice in the menu (Theme: Dark,
+Light, Auto), saved per device, for full sun at an aid station and anybody who prefers it; Auto
+follows the phone. `Race.theme` sets `data-theme` on the root, and a one-line script in every
+page's `<head>` sets it before anything is drawn. The light values are a second set of the same
+tokens in `lib/race-theme.css`, so a page that uses the tokens needs nothing else:
+
+| Token | Dark | Light |
+|---|---|---|
+| background / elevated / card | #0A0F14 / #121820 / #182029 | #F4F1EA / #FBFAF6 / #FFFFFF |
+| text / dim / muted | #F0ECE3 / #B6C2C9 / #90A2AD | #121A1F / #3A4750 / #56656E |
+| signal (accent) | #0FB8BF, dark ink on a fill | #056066, white on a fill |
+| on pace / tight / cutoff | #6EE7A8 / #FFB07A / #FF7377 | #13703F / #9A4A00 / #B5262C |
+| low-emphasis / upcoming | #8AA9D0 / #B794FF | #3B5D86 / #6A3FC7 |
+
+The pace colours are the same hues, deeper: the dark set's are pale on purpose and wash out on
+white. The light signal is deeper than the brand's signal-on-light (#0A8B92) because it is used
+for small text and on teal tints, where #0A8B92 falls under 4.5:1; the logo keeps the brand
+teal. Every ink holds 4.5:1 on every light ground, as in dark, and `test/legibility.mjs --light`
+checks it. Tints are written `color-mix(in srgb, var(--accent) 12%, transparent)`, never a fixed
+`rgba()` of the dark colour, so they follow the theme. The map's tiles switch with it (Esri's
+light grey canvas); the corner glows are dark-only.
+
 ## Typography
 
 Three faces, each with one job:

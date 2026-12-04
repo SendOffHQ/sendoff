@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<script>/* The saved theme, before anything is drawn: Race.theme in lib/race-core.js. */try{document.documentElement.dataset.theme=localStorage.getItem("sendoff-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>SendOff · New Race</title>
 <link rel="icon" href="brand/sendoff-favicon.svg" type="image/svg+xml">
@@ -33,7 +34,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lib/race-theme.css?v=4d88ddfa">
+<link rel="stylesheet" href="lib/race-theme.css?v=b6331617">
 <style>
   .wrap { max-width: 860px; margin: 0 auto; }
   .section {
@@ -197,7 +198,7 @@
   .add-row:hover { color: var(--accent); border-color: var(--accent); }
 
   .editor-warn {
-    background: rgba(255, 176, 122, 0.08); border: 1px solid rgba(255, 176, 122, 0.4);
+    background: color-mix(in srgb, var(--yellow) 8%, transparent); border: 1px solid color-mix(in srgb, var(--yellow) 40%, transparent);
     color: var(--yellow); padding: 10px 12px; border-radius: 4px;
     font-size: 11px; margin: 10px 0 0;
   }
@@ -292,7 +293,7 @@
     margin-top: 12px;
   }
   .progress.error { color: var(--red); border: 1px solid var(--red); }
-  .progress.ok { color: var(--green); border: 1px solid rgba(110,231,168,0.4); }
+  .progress.ok { color: var(--green); border: 1px solid color-mix(in srgb, var(--green) 40%, transparent); }
   .progress .step { display: block; margin: 4px 0; }
   .progress .step.done::before { content: '✓ '; color: var(--green); }
   .progress .step.pending::before { content: '• '; color: var(--text-muted); }
@@ -774,7 +775,7 @@
 
 </div>
 
-<script src="lib/race-core.js?v=7399544b"></script>
+<script src="lib/race-core.js?v=63d32172"></script>
 <script>
   const DEFAULT_COLORS = ['#0a8b92', '#1f5e8a', '#3a8a3a', '#8a3a5e', '#8a5e3a', '#5e3a8a'];
 

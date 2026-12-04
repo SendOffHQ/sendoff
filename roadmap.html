@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<script>/* The saved theme, before anything is drawn: Race.theme in lib/race-core.js. */try{document.documentElement.dataset.theme=localStorage.getItem("sendoff-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>SendOff &middot; Roadmap</title>
 <link rel="icon" href="brand/sendoff-favicon.svg" type="image/svg+xml">
@@ -29,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lib/race-theme.css?v=4d88ddfa">
+<link rel="stylesheet" href="lib/race-theme.css?v=b6331617">
 <style>
   /* A reading column. Legal text that runs the width of a desktop screen does
      not get read, and this is text somebody should actually be able to read. */
@@ -54,14 +55,14 @@
   /* The section somebody has to read even if they read nothing else. */
   .legal .callout {
     border: 1px solid var(--yellow); border-radius: 4px; padding: 16px 18px; margin: 18px 0 22px;
-    background: rgba(255, 176, 122, 0.05);
+    background: color-mix(in srgb, var(--yellow) 5%, transparent);
   }
   .legal .callout p:last-child { margin-bottom: 0; }
   /* The one statement in this document that has to be impossible to miss,
      because the word "private" appears in the app and does not mean sealed. */
   .legal .conspicuous {
     border: 2px solid var(--yellow); border-radius: 4px;
-    background: rgba(255, 176, 122, 0.07); padding: 16px 18px; margin: 14px 0 18px;
+    background: color-mix(in srgb, var(--yellow) 7%, transparent); padding: 16px 18px; margin: 14px 0 18px;
   }
   .legal .conspicuous p {
     text-transform: uppercase; font-weight: 700; color: var(--text);
@@ -69,7 +70,7 @@
   }
   .legal .conspicuous p:last-child { margin-bottom: 0; }
   .legal .placeholder {
-    background: rgba(255, 176, 122, 0.14); color: var(--yellow);
+    background: color-mix(in srgb, var(--yellow) 14%, transparent); color: var(--yellow);
     padding: 1px 5px; border-radius: 3px; font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
   }
@@ -212,6 +213,6 @@
     <span aria-hidden="true"> &middot; </span><a class="intro-link" href="mailto:info@sendoff.run">info@sendoff.run</a></div>
 </footer>
 
-<script src="lib/race-core.js?v=7399544b"></script>
+<script src="lib/race-core.js?v=63d32172"></script>
 </body>
 </html>

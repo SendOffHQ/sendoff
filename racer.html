@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<script>/* The saved theme, before anything is drawn: Race.theme in lib/race-core.js. */try{document.documentElement.dataset.theme=localStorage.getItem("sendoff-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="theme-color" content="#0a0f14" />
@@ -34,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lib/race-theme.css?v=4d88ddfa">
+<link rel="stylesheet" href="lib/race-theme.css?v=b6331617">
 <style>
   /* The screen for the person running, when there is no crew at this aid
      station. One job: say where you stand, and take one press. Everything
@@ -154,8 +155,8 @@
   @keyframes micPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(229, 50, 45, 0.55); } 50% { box-shadow: 0 0 0 8px rgba(229, 50, 45, 0); } }
   .rjot-btn {
     flex: 0 0 76px; min-height: 58px;
-    background: rgba(15,184,191,0.13); color: var(--accent);
-    border: 1px solid rgba(15,184,191,0.5); border-radius: 6px;
+    background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); border-radius: 6px;
     font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700;
     letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
   }
@@ -190,7 +191,7 @@
 
   .rnote {
     font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--yellow);
-    border: 1px dashed rgba(255,176,122,0.35); border-radius: 4px; padding: 7px 10px; margin-top: 12px;
+    border: 1px dashed color-mix(in srgb, var(--yellow) 35%, transparent); border-radius: 4px; padding: 7px 10px; margin-top: 12px;
   }
 
   /* The act zone. Sticky at the bottom so the press is always where the thumb
@@ -204,31 +205,31 @@
   }
   .rbtn {
     width: 100%; min-height: 88px; display: block; padding: 14px 12px;
-    background: rgba(15,184,191,0.13); color: var(--accent);
-    border: 1px solid rgba(15,184,191,0.5); border-radius: 8px;
+    background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); border-radius: 8px;
     font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 16px;
     letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer;
   }
-  .rbtn:hover:not(:disabled) { background: rgba(15,184,191,0.2); border-color: var(--accent); }
+  .rbtn:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 20%, transparent); border-color: var(--accent); }
   /* Same two colours the pit page uses, and for the same reason: green is
      arriving, teal is leaving. A runner glancing at a phone mid-race reads the
      colour before the words, and one that never changes tells them nothing. */
   .rbtn.in {
-    background: rgba(110,231,168,0.13); color: var(--green); border-color: rgba(110,231,168,0.5);
+    background: color-mix(in srgb, var(--green) 13%, transparent); color: var(--green); border-color: color-mix(in srgb, var(--green) 50%, transparent);
   }
-  .rbtn.in:hover:not(:disabled) { background: rgba(110,231,168,0.2); border-color: var(--green); }
+  .rbtn.in:hover:not(:disabled) { background: color-mix(in srgb, var(--green) 20%, transparent); border-color: var(--green); }
   .rstop { display: block; width: 100%; margin-top: 8px; background: none; border: 1px solid var(--border);
     color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em;
     text-transform: uppercase; padding: 10px; border-radius: 8px; cursor: pointer; }
   .rstop:hover { color: var(--text); border-color: var(--border-bright); }
   /* Armed: the first tap only asks; the words say what the second will do. */
-  .rstop.armed { color: var(--red); border-color: var(--red); background: rgba(255, 115, 119, 0.08); }
-  .rbtn.gone.armed { background: rgba(255, 115, 119, 0.22); border-color: var(--red); }
+  .rstop.armed { color: var(--red); border-color: var(--red); background: color-mix(in srgb, var(--red) 8%, transparent); }
+  .rbtn.gone.armed { background: color-mix(in srgb, var(--red) 22%, transparent); border-color: var(--red); }
   .rbtn:disabled { opacity: 0.55; cursor: default; }
   /* A backyard bell that has rung: two answers, side by side, neither guessed. */
   .rsplit { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .rsplit .rbtn { font-size: 14px; padding: 14px 8px; }
-  .rbtn.gone { background: rgba(255, 115, 119, 0.10); color: var(--red); border-color: rgba(255, 115, 119, 0.5); }
+  .rbtn.gone { background: color-mix(in srgb, var(--red) 10%, transparent); color: var(--red); border-color: color-mix(in srgb, var(--red) 50%, transparent); }
   .rbell { margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-dim); text-align: center; }
   .rbell strong { color: var(--text); }
   .rbell.due { color: var(--yellow); }
@@ -269,7 +270,7 @@
   .rundo-skip:hover { color: var(--yellow); border-color: var(--yellow); }
   /* Armed: the first tap only asks. A thumb landing here by accident after a
      check-in skipped Overlook at Rio del Lago, and nobody noticed. */
-  .rundo-skip.armed { color: var(--yellow); border: 1px solid var(--yellow); background: rgba(255, 196, 0, 0.08); }
+  .rundo-skip.armed { color: var(--yellow); border: 1px solid var(--yellow); background: color-mix(in srgb, var(--yellow) 8%, transparent); }
   .rundo-skip.armed .d { color: var(--text); }
   .rundo-msg .skipped { display: block; color: var(--yellow); font-size: 11px; margin-top: 4px; }
   .rundo-msg .stamp { display: block; color: var(--green); font-size: 15px; font-weight: 700; }
@@ -293,7 +294,7 @@
     box-shadow: 0 8px 32px rgba(0,0,0,0.5); z-index: 50; max-width: 90vw;
   }
   .toast.error { color: var(--red); border-color: var(--red); }
-  .toast.ok { color: var(--green); border-color: rgba(110,231,168,0.4); }
+  .toast.ok { color: var(--green); border-color: color-mix(in srgb, var(--green) 40%, transparent); }
 </style>
 </head>
 <body>
@@ -365,7 +366,7 @@
 <!-- Before everything else: the demo race at /try is answered from this
      browser, and only when this page was opened for it. -->
 <script src="lib/demo.js?v=68e3cb36"></script>
-<script src="lib/race-core.js?v=7399544b"></script>
+<script src="lib/race-core.js?v=63d32172"></script>
 <script>
   const slug = Race.qs('id');
   if (!slug) { window.location = '/app/'; }
