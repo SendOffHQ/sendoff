@@ -40,24 +40,24 @@
 <meta name="apple-mobile-web-app-title" content="SendOff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lib/race-theme.css?v=b6331617">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/race-theme.css?v=f59f742d">
 <link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css" />
 <style>
   .cutoffs {
     background: var(--bg-elevated); border: 1px solid var(--border);
-    border-radius: 4px; padding: 18px 24px; margin-bottom: 32px;
+    border-radius: 10px; padding: 18px 24px; margin-bottom: 32px;
     display: grid; grid-template-columns: auto 1fr auto auto auto;
     gap: 32px; align-items: center;
   }
   @media (max-width: 800px) { .cutoffs { grid-template-columns: 1fr 1fr; gap: 16px; } }
   .cutoffs-label {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted);
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
   }
   .cutoff-item { display: flex; flex-direction: column; gap: 2px; }
-  .cutoff-item .v { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; }
-  .cutoff-item .l { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; }
+  .cutoff-item .v { font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 18px; font-weight: 700; }
+  .cutoff-item .l { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; }
   .cutoff-item.warn .v { color: var(--yellow); }
   .cutoff-item.danger .v { color: var(--red); }
 
@@ -69,11 +69,11 @@
     .race-clock { text-align: left; align-items: flex-start; }
   }
   .race-clock .label {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted);
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
   }
   .race-clock .time {
-    font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 700;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 28px; font-weight: 700;
     color: var(--text); letter-spacing: -0.02em;
   }
 
@@ -83,7 +83,7 @@
 
   .runner {
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 6px; overflow: hidden; position: relative;
+    border-radius: 14px; overflow: hidden; position: relative;
   }
   .runner::before {
     content: ''; position: absolute; top: 0; left: 0; right: 0; height: 6px;
@@ -94,15 +94,15 @@
   .fc-stage {
     display: flex; align-items: center; justify-content: center;
     height: 340px; background: var(--bg); border: 1px solid var(--border);
-    border-radius: 4px; padding: 8px;
+    border-radius: 10px; padding: 8px;
   }
   .fc-stage canvas { max-width: 100%; max-height: 100%; width: auto; height: auto; display: block; }
 
   .fc-ratios { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
   .fc-ratio {
     background: var(--bg-elevated); color: var(--text-dim);
-    border: 1px solid var(--border); border-radius: 3px;
-    font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
+    border: 1px solid var(--border); border-radius: 6px;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px; font-weight: 700;
     letter-spacing: 0.1em; padding: 7px 13px; cursor: pointer; min-height: 32px;
   }
   .fc-ratio:hover { color: var(--text); border-color: var(--border-bright); }
@@ -119,8 +119,8 @@
     border-top: 1px solid var(--border);
   }
   .fc-parts-title {
-    grid-column: 1 / -1; font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-muted);
+    grid-column: 1 / -1; font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
     margin-bottom: 2px;
   }
   .fc-part {
@@ -133,9 +133,9 @@
   .runner-head-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
   .finish-card-btn {
     background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent);
-    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 3px;
-    font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
-    letter-spacing: 0.14em; text-transform: uppercase; padding: 6px 11px; cursor: pointer;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 6px;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 14px; font-weight: 700;
+    letter-spacing: 0.01em; text-transform: none; padding: 6px 11px; cursor: pointer;
   }
   .finish-card-btn:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
   .finish-card-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -153,10 +153,10 @@
   /* Rolled up: the head, and one line of where they are. */
   .runner.foldable .runner-head { cursor: pointer; }
   .runner.folded .runner-head { border-bottom: 0; }
-  .runner-fold-line { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-dim); margin-top: 6px; }
+  .runner-fold-line { font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 12px; color: var(--text-dim); margin-top: 6px; }
   .runner-fold {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
-    background: none; border: 1px solid var(--border-bright); border-radius: 4px; color: var(--text-dim);
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    background: none; border: 1px solid var(--border-bright); border-radius: 10px; color: var(--text-dim);
     padding: 8px 12px; min-height: 36px; cursor: pointer;
   }
   .runner-fold:hover { color: var(--accent); border-color: var(--accent); }
@@ -166,14 +166,14 @@
     font-weight: 600; letter-spacing: -0.02em; overflow-wrap: anywhere;
   }
   .runner-bib {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    color: var(--text-muted); letter-spacing: 0.1em;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
+    color: var(--text-muted); letter-spacing: 0.08em;
     text-transform: uppercase; margin-top: 4px;
   }
   .status-badge {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
-    letter-spacing: 0.2em; text-transform: uppercase;
-    padding: 6px 10px; border-radius: 2px; border: 1px solid currentColor;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 12px; font-weight: 700;
+    letter-spacing: 0.01em; text-transform: none;
+    padding: 6px 10px; border-radius: 6px; border: 1px solid currentColor;
   }
   .status-onpace { color: var(--green); }
   .status-tight { color: var(--yellow); }
@@ -213,14 +213,14 @@
     50% { opacity: 1; }
   }
   .stat .label {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    text-transform: uppercase; letter-spacing: 0.18em; color: var(--text-muted);
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted);
   }
   .stat .value {
-    font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 20px; font-weight: 700;
     letter-spacing: -0.02em; color: var(--text);
   }
-  .stat .sub { font-size: 12px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+  .stat .sub { font-size: 12px; color: var(--text-dim); font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); }
   .stat .sub.proj-margin { font-size: 11px; margin-top: -2px; }
   .stat .sub.proj-margin.over { color: var(--red); }
   /* The racer's own goal, under the cutoff margin, in the badge's colours. */
@@ -243,12 +243,12 @@
      as two items, the tag stays one box and wraps inside itself. */
   .intake-title {
     display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    letter-spacing: 0.2em; text-transform: uppercase;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 12px;
+    letter-spacing: 0.01em; text-transform: none;
     color: var(--text-muted); margin-bottom: 14px;
   }
   .intake-band {
-    color: var(--accent); border: 1px solid var(--accent); border-radius: 2px;
+    color: var(--accent); border: 1px solid var(--accent); border-radius: 6px;
     padding: 2px 6px; letter-spacing: 0.12em; min-width: 0; overflow-wrap: anywhere;
   }
   .intake-now { color: var(--text-muted); font-size: 11px; margin-left: 4px; }
@@ -260,19 +260,19 @@
   }
   .intake-row .name { font-size: 13px; color: var(--text-dim); }
   .bar-track {
-    height: 6px; background: var(--border); border-radius: 3px;
+    height: 6px; background: var(--border); border-radius: 6px;
     overflow: hidden; position: relative;
   }
-  .bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+  .bar-fill { height: 100%; border-radius: 6px; transition: width 0.6s ease; }
   .bar-fill.good { background: var(--green); }
   .bar-fill.warn { background: var(--yellow); }
   .bar-fill.low { background: var(--red); }
   .intake-row .num {
-    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 13px;
     font-weight: 600; text-align: right; min-width: 90px;
   }
   .intake-row .target {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
     color: var(--text-muted); min-width: 60px; text-align: right;
   }
 
@@ -282,8 +282,8 @@
     align-items: center; margin-bottom: 14px;
   }
   .legs-title {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted);
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
   }
 
   /* The lap grid and aid station rows (.legs-grid, .seg-row): lib/race-theme.css,
@@ -295,9 +295,9 @@
      two hundred downloads for somebody who came for the splits. */
   .media-toggle {
     background: transparent; border: 1px solid var(--border-bright); color: var(--text-dim);
-    border-radius: 4px; padding: 5px 10px; cursor: pointer;
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    letter-spacing: 0.12em; text-transform: uppercase;
+    border-radius: 10px; padding: 5px 10px; cursor: pointer;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
+    letter-spacing: 0.01em; text-transform: none;
   }
   .media-toggle:hover { color: var(--accent); border-color: var(--accent); }
   .media-toggle[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
@@ -315,16 +315,16 @@
     font: inherit; font-size: 13px; line-height: 1; padding: 5px 7px; border-radius: 999px;
     border: 1px solid var(--border); background: transparent; color: var(--text); cursor: pointer;
   }
-  .react-chip span { font-family: 'JetBrains Mono', monospace; font-size: 11px; margin-left: 3px; color: var(--text-muted); }
+  .react-chip span { font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px; margin-left: 3px; color: var(--text-muted); }
   .react-chip.mine, .react-pick button.mine { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
   .react-chip.mine span { color: var(--accent); }
-  .react-add { color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+  .react-add { color: var(--text-muted); font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px; }
   .react-pick { display: flex; flex-wrap: wrap; gap: 4px; flex-basis: 100%; }
   .react-pick[hidden] { display: none; }
   .react-pick button { font-size: 17px; padding: 4px 6px; }
   .react-err { flex-basis: 100%; color: var(--red); font-size: 11px; }
   .media-shot img {
-    width: 100%; height: auto; display: block; border-radius: 4px;
+    width: 100%; height: auto; display: block; border-radius: 10px;
     border: 1px solid var(--border); background: var(--bg-elevated);
   }
   .media-shot figcaption {
@@ -332,13 +332,13 @@
   }
   .gallery-btn {
     background: transparent; border: 1px solid var(--border-bright); color: var(--text);
-    border-radius: 4px; padding: 10px 16px; cursor: pointer; margin-bottom: 18px;
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    letter-spacing: 0.12em; text-transform: uppercase;
+    border-radius: 10px; padding: 10px 16px; cursor: pointer; margin-bottom: 18px;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 14px;
+    letter-spacing: 0.01em; text-transform: none;
   }
   .gallery-btn:hover { color: var(--accent); border-color: var(--accent); }
   .gallery-box {
-    background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px;
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
     width: min(960px, 94vw); max-height: 88vh; display: flex; flex-direction: column;
   }
   .gallery-head {
@@ -348,16 +348,16 @@
   }
   .gallery-close {
     background: transparent; border: 1px solid var(--border-bright); color: var(--text-dim);
-    border-radius: 4px; padding: 6px 12px; cursor: pointer;
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    letter-spacing: 0.12em; text-transform: uppercase;
+    border-radius: 10px; padding: 6px 12px; cursor: pointer;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase;
   }
   .gallery-close:hover { color: var(--accent); border-color: var(--accent); }
   .gallery-body { overflow-y: auto; padding: 16px 18px 22px; }
   .gallery-leg + .gallery-leg { margin-top: 20px; }
   .gallery-leg h3 {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-muted);
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
     margin: 0 0 10px;
   }
   @media (max-width: 480px) { .media-shot { max-width: 46%; } }
@@ -371,9 +371,9 @@
   .leglog-head:hover .leglog-toggle { color: var(--accent); border-color: var(--accent); }
   .leglog-head-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); font-weight: 600; }
   .leglog-toggle {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim);
-    border: 1px solid var(--border-bright); border-radius: 3px; padding: 4px 9px;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
+    letter-spacing: 0.01em; text-transform: none; color: var(--text-dim);
+    border: 1px solid var(--border-bright); border-radius: 6px; padding: 4px 9px;
   }
   .leglog-toggle::before { content: '▼ '; }
   .leglog.collapsed .leglog-toggle::before { content: '▶ '; }
@@ -381,13 +381,13 @@
   .leglog.collapsed .when-expanded, .leglog:not(.collapsed) .when-collapsed { display: none; }
   .leglog table { width: 100%; border-collapse: collapse; font-size: 12px; }
   .leglog th {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted);
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
     text-align: left; padding: 14px 8px 10px; font-weight: 500;
     border-bottom: 1px solid var(--border);
   }
   .leglog th:first-child { padding-left: 0; }
-  .leglog th.num, .leglog td.num { text-align: right; font-family: 'JetBrains Mono', monospace; }
+  .leglog th.num, .leglog td.num { text-align: right; font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); }
   .leglog td { padding: 12px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
   .leglog td:first-child { padding-left: 0; }
   .leglog tr:last-child td { border-bottom: none; }
@@ -429,8 +429,8 @@
     .leglog tr.leg-row td.num { text-align: left; }
     .leglog tr.leg-row td.num::before {
       content: attr(data-label);
-      display: block; font-family: 'JetBrains Mono', monospace; font-size: 11px;
-      letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted);
+      display: block; font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
       margin-bottom: 3px;
     }
     .leglog tr.note-row { display: block; }
@@ -440,13 +440,13 @@
 
   .legend { display: flex; gap: 18px; flex-wrap: wrap; }
   .legend-item { display: flex; align-items: center; gap: 6px; }
-  .swatch { width: 10px; height: 10px; border-radius: 2px; }
+  .swatch { width: 10px; height: 10px; border-radius: 6px; }
 
   .share-banner {
     background: var(--bg-card); border: 1px solid var(--blue);
-    color: var(--text); padding: 10px 16px; border-radius: 4px;
+    color: var(--text); padding: 10px 16px; border-radius: 10px;
     margin: 0 0 18px;
-    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 12px;
     display: flex; justify-content: space-between; align-items: center; gap: 12px;
     flex-wrap: wrap;
   }
@@ -1160,7 +1160,7 @@
         <div class="legs-section">
           <div class="legs-head">
             <span class="legs-title">${cfg.courseType === 'loops' ? 'Lap Status' : 'Aid Stations'}</span>
-            <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted);">
+            <span style="font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px; color: var(--text-muted);">
               ${c.timed
                 ? `${c.legsDone} done${c.status !== 'finished' && c.timeLeftSec ? ` · ${hmLeft(c.timeLeftSec)} left` : ''}`
                 : `${c.legsDone} done · ${c.totalLegs - c.legsDone} to go`}

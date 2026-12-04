@@ -23,8 +23,8 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/lib/race-theme.css?v=b6331617">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/lib/race-theme.css?v=f59f742d">
 <style>
   /* The demo: the three screens of a race, side by side, each the real page
      running a race that lives in this browser (lib/demo.js). Wide enough for
@@ -38,17 +38,17 @@
   }
   .t-head img { height: 22px; width: auto; display: block; }
   .t-link {
-    font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px;
-    letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
-    text-decoration: none; border: 1px solid var(--border-bright); border-radius: 6px; padding: 9px 12px;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent);
+    text-decoration: none; border: 1px solid var(--border-bright); border-radius: 14px; padding: 9px 12px;
     white-space: nowrap;
   }
   .t-link:hover { border-color: var(--accent); }
 
   .intro { display: grid; gap: 22px; padding: 26px 0 18px; }
   .kicker {
-    font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px;
-    letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent);
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent);
   }
   h1 {
     font-family: 'Barlow Condensed', 'IBM Plex Sans', sans-serif; font-weight: 800;
@@ -57,17 +57,17 @@
   h1 em { font-style: italic; color: var(--accent); }
   .lede { font-size: 16px; line-height: 1.55; color: var(--text-dim); max-width: 58ch; margin-top: 14px; }
   .lede b { color: var(--text); font-weight: 600; }
-  .todo { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .todo { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; }
   .todo h2 {
-    font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 700;
-    letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px;
   }
   .todo ol { margin: 0; padding-left: 20px; display: grid; gap: 7px; font-size: 14.5px; line-height: 1.45; color: var(--text-dim); }
   .todo b { color: var(--text); font-weight: 600; }
   .todo .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
   .btn {
-    font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.14em;
-    text-transform: uppercase; padding: 11px 16px; border-radius: 8px; cursor: pointer;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 14px; letter-spacing: 0.01em;
+    text-transform: none; padding: 11px 16px; border-radius: 16px; cursor: pointer;
     border: 1px solid var(--border-bright); background: transparent; color: var(--text); text-decoration: none;
   }
   .btn:hover { border-color: var(--accent); color: var(--accent); }
@@ -78,8 +78,8 @@
   /* ---------- the phones ---------- */
   .tabs { display: flex; gap: 6px; margin: 8px 0 14px; }
   .tabs button {
-    flex: 1; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: 0.1em;
-    text-transform: uppercase; padding: 11px 6px; border-radius: 8px; cursor: pointer;
+    flex: 1; font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 14px; letter-spacing: 0.01em;
+    text-transform: none; padding: 11px 6px; border-radius: 16px; cursor: pointer;
     border: 1px solid var(--border); background: var(--bg-card); color: var(--text-dim);
   }
   .tabs button[aria-selected="true"] { border-color: var(--accent); color: var(--accent); }
@@ -92,7 +92,7 @@
     text-transform: uppercase; letter-spacing: 0.01em;
   }
   .phone-label span { font-size: 12.5px; color: var(--text-muted); }
-  .phone-label a { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; color: var(--accent); text-decoration: none; white-space: nowrap; }
+  .phone-label a { font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px; color: var(--accent); text-decoration: none; white-space: nowrap; }
   .frame {
     width: min(390px, calc(100vw - 32px)); height: min(780px, calc(100vh - 150px)); min-height: 520px;
     border: 1px solid var(--border-bright); border-radius: 26px; overflow: hidden;
@@ -112,7 +112,7 @@
   }
   .toast {
     position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 10;
-    background: var(--bg-card); border: 1px solid var(--accent); border-radius: 10px; padding: 11px 16px;
+    background: var(--bg-card); border: 1px solid var(--accent); border-radius: 16px; padding: 11px 16px;
     font-size: 13.5px; color: var(--text);
   }
   .toast[hidden] { display: none; }

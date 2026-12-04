@@ -29,14 +29,14 @@
 <meta name="apple-mobile-web-app-title" content="SendOff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lib/race-theme.css?v=b6331617">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/race-theme.css?v=f59f742d">
 <style>
   /* A reading column. Legal text that runs the width of a desktop screen does
      not get read, and this is text somebody should actually be able to read. */
   .legal { max-width: 720px; margin: 0 auto 72px; padding: 0 20px; }
   .legal .updated {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px; letter-spacing: 0.08em;
     text-transform: uppercase; color: var(--text-muted); margin-bottom: 28px;
   }
   .legal h2 {
@@ -54,14 +54,14 @@
   .legal dd { margin: 3px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--text-dim); }
   /* The section somebody has to read even if they read nothing else. */
   .legal .callout {
-    border: 1px solid var(--yellow); border-radius: 4px; padding: 16px 18px; margin: 18px 0 22px;
+    border: 1px solid var(--yellow); border-radius: 10px; padding: 16px 18px; margin: 18px 0 22px;
     background: color-mix(in srgb, var(--yellow) 5%, transparent);
   }
   .legal .callout p:last-child { margin-bottom: 0; }
   /* The one statement in this document that has to be impossible to miss,
      because the word "private" appears in the app and does not mean sealed. */
   .legal .conspicuous {
-    border: 2px solid var(--yellow); border-radius: 4px;
+    border: 2px solid var(--yellow); border-radius: 10px;
     background: color-mix(in srgb, var(--yellow) 7%, transparent); padding: 16px 18px; margin: 14px 0 18px;
   }
   .legal .conspicuous p {
@@ -71,7 +71,7 @@
   .legal .conspicuous p:last-child { margin-bottom: 0; }
   .legal .placeholder {
     background: color-mix(in srgb, var(--yellow) 14%, transparent); color: var(--yellow);
-    padding: 1px 5px; border-radius: 3px; font-family: 'JetBrains Mono', monospace;
+    padding: 1px 5px; border-radius: 6px; font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif);
     font-size: 12px;
   }
   .legal table { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: 14px; }
@@ -82,8 +82,8 @@
     .legal h2 { font-size: 21px; }
     .legal td:first-child { width: 50%; }
   }
-  .legal .rm-status { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.15em;
-    text-transform: uppercase; padding: 2px 7px; border-radius: 3px; margin-left: 6px; vertical-align: 2px;
+  .legal .rm-status { font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 12px; letter-spacing: 0.01em;
+    text-transform: none; padding: 2px 7px; border-radius: 6px; margin-left: 6px; vertical-align: 2px;
     border: 1px solid var(--border-bright); color: var(--text-muted); white-space: nowrap; }
   .legal .rm-status.next { color: var(--accent); border-color: var(--accent); }
   .legal ol.rm-next { padding-left: 22px; }

@@ -33,12 +33,12 @@
 <meta name="apple-mobile-web-app-title" content="SendOff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lib/race-theme.css?v=b6331617">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/race-theme.css?v=f59f742d">
 <style>
   .chart-card {
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 6px; padding: 22px 24px; margin-bottom: 24px;
+    border-radius: 14px; padding: 22px 24px; margin-bottom: 24px;
     position: relative;
   }
   .chart-card::before {
@@ -54,16 +54,16 @@
     letter-spacing: -0.02em;
   }
   .chart-sub {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
+    color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase;
   }
   .chart-legend {
     display: flex; gap: 14px; flex-wrap: wrap;
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
   }
-  .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 6px; margin-right: 6px; vertical-align: -1px; }
   .chart-svg { width: 100%; height: auto; display: block; }
-  .chart-svg .axis text { font-family: 'JetBrains Mono', monospace; font-size: 11px; fill: var(--text-muted); }
+  .chart-svg .axis text { font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px; fill: var(--text-muted); }
   .chart-svg .axis line { stroke: var(--border); stroke-width: 1; }
   .chart-svg .grid line { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 4; opacity: 0.6; }
   .chart-svg .data-line { fill: none; stroke-width: 2; }
@@ -83,7 +83,7 @@
   @media (max-width: 900px) { .intake-grid { grid-template-columns: 1fr; } }
   .intake-card {
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 6px; padding: 18px 20px;
+    border-radius: 14px; padding: 18px 20px;
   }
   .intake-card h3 {
     font-family: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600;

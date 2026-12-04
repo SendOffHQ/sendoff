@@ -28,10 +28,10 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- The app's own stylesheet, so the page in front of the product is drawn
      with the product's palette and type rather than a lookalike of them. -->
-<link rel="stylesheet" href="/lib/race-theme.css?v=b6331617">
+<link rel="stylesheet" href="/lib/race-theme.css?v=f59f742d">
 <style>
   /* Mobile first: everything below is written for a phone, and the two
      breakpoints at the bottom widen it. The theme sheet sets the ground, the
@@ -45,10 +45,10 @@
     padding: 18px 0 14px; border-bottom: 1px solid var(--border);
   }
   .lp-open {
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif);
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
     color: var(--accent); text-decoration: none; white-space: nowrap;
-    border: 1px solid var(--border-bright); border-radius: 6px; padding: 9px 12px;
+    border: 1px solid var(--border-bright); border-radius: 14px; padding: 9px 12px;
   }
   .lp-open:hover { border-color: var(--accent); color: var(--accent-hot); }
 
@@ -63,8 +63,8 @@
   /* ---------- hero ---------- */
   .hero { padding: 26px 0 8px; text-align: center; }
   .kicker {
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif);
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
     color: var(--accent); margin-bottom: 14px;
   }
   h1 {
@@ -84,9 +84,9 @@
   .cta .btn-lp { min-width: 230px; }
   .btn-lp {
     display: inline-block; text-decoration: none; text-align: center;
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
-    padding: 15px 22px; border-radius: 8px; border: 1px solid var(--border-bright);
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif);
+    font-size: 14px; letter-spacing: 0.01em; text-transform: none;
+    padding: 15px 22px; border-radius: 16px; border: 1px solid var(--border-bright);
     color: var(--text); background: var(--bg-card); cursor: pointer;
   }
   .btn-lp.primary {
@@ -100,8 +100,8 @@
   /* ---------- section furniture ---------- */
   section { padding: 56px 0; border-top: 1px solid var(--border); margin-top: 48px; }
   .eyebrow {
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif);
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
     color: var(--text-muted); margin-bottom: 22px;
   }
   h2 {
@@ -135,7 +135,7 @@
   ol.steps li { counter-increment: s; padding-left: 42px; position: relative; }
   ol.steps li::before {
     content: counter(s); position: absolute; left: 0; top: -2px;
-    font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 12px;
     width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
     color: var(--accent); border: 1px solid var(--accent);
   }
@@ -183,28 +183,28 @@
   .founder-note p:first-child::first-line { color: var(--text); }
   .founder .sig {
     margin-top: 14px; padding-left: 20px;
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-muted);
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif);
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
   }
 
   /* ---------- beta and the form ---------- */
   .beta-note {
     border: 1px solid var(--border); border-left: 2px solid var(--accent);
-    background: var(--bg-elevated); border-radius: 8px; padding: 18px 18px 16px; margin-top: 24px;
+    background: var(--bg-elevated); border-radius: 16px; padding: 18px 18px 16px; margin-top: 24px;
   }
   .beta-note p { font-size: 14.5px; line-height: 1.6; color: var(--text-dim); }
   .beta-note .beta-badge { margin: 0 8px 0 0; vertical-align: 1px; }
   form.beta { margin-top: 30px; max-width: 460px; }
   .field { margin-bottom: 16px; }
   .field label {
-    display: block; font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    display: block; font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif);
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
     color: var(--text-muted); margin-bottom: 7px;
   }
   .field input {
     width: 100%; font: inherit; font-size: 16px;   /* 16px: iOS zooms below it */
     color: var(--text); background: var(--bg-card);
-    border: 1px solid var(--border-bright); border-radius: 8px; padding: 13px 14px;
+    border: 1px solid var(--border-bright); border-radius: 16px; padding: 13px 14px;
   }
   .field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
   .field .hint { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }

@@ -33,8 +33,8 @@
 <meta name="apple-mobile-web-app-title" content="SendOff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lib/race-theme.css?v=b6331617">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/race-theme.css?v=f59f742d">
 <style>
   /* Screen styles (reuse dashboard) */
   .controls {
@@ -43,35 +43,35 @@
   }
   .cutoffs {
     background: var(--bg-elevated); border: 1px solid var(--border);
-    border-radius: 4px; padding: 18px 24px; margin-bottom: 24px;
+    border-radius: 10px; padding: 18px 24px; margin-bottom: 24px;
     display: grid; grid-template-columns: auto 1fr repeat(3, auto);
     gap: 28px; align-items: center;
   }
   .cutoffs-label {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted);
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
   }
   .crew-notes-card {
     background: var(--bg-elevated); border: 1px solid var(--border);
     border-left: 3px solid var(--accent);
-    border-radius: 4px; padding: 14px 24px; margin: 16px 0 4px;
+    border-radius: 10px; padding: 14px 24px; margin: 16px 0 4px;
   }
   .crew-notes-label {
-    display: block; font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted);
+    display: block; font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
     margin-bottom: 6px;
   }
   .crew-notes-body { white-space: pre-wrap; font-size: 14px; line-height: 1.55; }
 
   .cutoff-item { display: flex; flex-direction: column; gap: 2px; }
-  .cutoff-item .v { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; }
-  .cutoff-item .l { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.1em; }
+  .cutoff-item .v { font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 18px; font-weight: 700; }
+  .cutoff-item .l { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; }
   .cutoff-item.warn .v { color: var(--yellow); }
   .cutoff-item.danger .v { color: var(--red); }
 
   .runner {
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 6px; overflow: hidden; margin-bottom: 24px;
+    border-radius: 14px; overflow: hidden; margin-bottom: 24px;
     position: relative;
   }
   .runner::before {
@@ -85,7 +85,7 @@
   .runner-name {
     font-family: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -0.02em;
   }
-  .runner-bib { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); }
+  .runner-bib { font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px; color: var(--text-muted); }
   .summary-grid {
     display: grid; grid-template-columns: repeat(5, 1fr);
     border-bottom: 1px solid var(--border);
@@ -96,24 +96,24 @@
   }
   .summary-stat:last-child { border-right: none; }
   .summary-stat .l {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    text-transform: uppercase; letter-spacing: 0.15em; color: var(--text-muted);
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted);
   }
   .summary-stat .v {
-    font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 18px; font-weight: 700;
   }
-  .summary-stat .s { font-size: 11px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+  .summary-stat .s { font-size: 11px; color: var(--text-dim); font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); }
 
   table.legs {
     width: 100%; border-collapse: collapse; font-size: 12px;
   }
   table.legs th {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted);
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted);
     text-align: left; padding: 12px 10px 10px;
     border-bottom: 1px solid var(--border); font-weight: 500;
   }
-  table.legs th.num, table.legs td.num { text-align: right; font-family: 'JetBrains Mono', monospace; }
+  table.legs th.num, table.legs td.num { text-align: right; font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); }
   table.legs td {
     padding: 10px 10px; border-bottom: 1px solid var(--border); vertical-align: top;
   }
@@ -129,7 +129,7 @@
 
   .course-block {
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 6px; padding: 22px 24px; margin-bottom: 24px;
+    border-radius: 14px; padding: 22px 24px; margin-bottom: 24px;
   }
   .course-block h2 {
     font-family: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif; font-size: 22px; font-weight: 600;
@@ -137,7 +137,7 @@
   }
   .course-stats {
     display: flex; gap: 20px; flex-wrap: wrap;
-    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 12px;
     margin-bottom: 16px;
   }
   .course-stats strong { color: var(--text); }
@@ -149,7 +149,7 @@
   /* Charts (shared Race.charts module) */
   .chart-card {
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 6px; padding: 22px 24px; margin-bottom: 24px;
+    border-radius: 14px; padding: 22px 24px; margin-bottom: 24px;
     position: relative;
   }
   .chart-card::before {
@@ -165,16 +165,16 @@
     letter-spacing: -0.02em;
   }
   .chart-sub {
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
-    color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
+    color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase;
   }
   .chart-legend {
     display: flex; gap: 14px; flex-wrap: wrap;
-    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px;
   }
-  .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 6px; margin-right: 6px; vertical-align: -1px; }
   .chart-svg { width: 100%; height: auto; display: block; }
-  .chart-svg .axis text { font-family: 'JetBrains Mono', monospace; font-size: 11px; fill: var(--text-muted); }
+  .chart-svg .axis text { font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px; fill: var(--text-muted); }
   .chart-svg .axis line { stroke: var(--border); stroke-width: 1; }
   .chart-svg .grid line { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 4; opacity: 0.6; }
   .chart-svg .data-line { fill: none; stroke-width: 2; }
@@ -192,7 +192,7 @@
   @media (max-width: 900px) { .intake-grid { grid-template-columns: 1fr; } }
   .intake-card {
     background: var(--bg-card); border: 1px solid var(--border);
-    border-radius: 6px; padding: 18px 20px;
+    border-radius: 14px; padding: 18px 20px;
   }
   .intake-card h3 {
     font-family: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 600;
@@ -426,7 +426,7 @@
             <div class="runner-name">${escapeHtml(runner.name)}</div>
             <div class="runner-bib">${escapeHtml(runner.bib || '')}</div>
           </div>
-          <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.15em;">
+          <div style="font-family: var(--font-data, 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif); font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.15em;">
             ${c.timed ? c.legsDone : c.legsDone + '/' + c.totalLegs} ${cfg.courseType === 'loops' && !Race.course.hasLoopAid(cfg) ? 'laps' : 'legs'} · ${Race.units.distance(c.milesDone, cfg)}
           </div>
         </div>

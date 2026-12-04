@@ -41,29 +41,30 @@ typography:
     fontSize: 16px
     lineHeight: 1.5
   label-caps:
-    fontFamily: JetBrains Mono
-    fontSize: 11px            # uppercase, the smallest size on any screen
-    letterSpacing: 0.18em
+    fontFamily: IBM Plex Sans
+    fontSize: 11px            # uppercase, section labels only; the smallest size on any screen
+    fontWeight: 600
+    letterSpacing: 0.08em
   data-lg:
-    fontFamily: JetBrains Mono
+    fontFamily: IBM Plex Sans
     fontSize: 20px
     fontWeight: 700
-    letterSpacing: -0.02em
+    fontVariantNumeric: tabular-nums
   data-sm:
-    fontFamily: JetBrains Mono
+    fontFamily: IBM Plex Sans
     fontSize: 12px
+    fontVariantNumeric: tabular-nums
   button:
-    fontFamily: JetBrains Mono
-    fontSize: 11px            # uppercase
+    fontFamily: IBM Plex Sans
+    fontSize: 14px            # sentence case
     fontWeight: 600
-    letterSpacing: 0.1em
   field:
-    fontFamily: JetBrains Mono
+    fontFamily: IBM Plex Sans
     fontSize: 13px            # 16px on a touch screen, always
 rounded:
-  xs: 3px
-  sm: 4px
-  md: 6px
+  xs: 6px                     # tags, chips, badges
+  sm: 10px                    # buttons, fields, banners
+  md: 14px                    # cards, panels, dialogs
   full: 999px
 spacing:
   page-x: 40px
@@ -159,17 +160,26 @@ tired, one hand full, on poor signal; a racer glancing at their own screen mid-s
 at home following the race page. Everything serves reading a number fast and pressing the right
 button once.
 
-The look is a race-timing board. A near-black ground, condensed display type for names,
-monospace capital labels for every figure and its label, and one teal signal. The pace colours
+The look is a race-timing board, drawn by a person rather than a template. A near-black ground
+(or a warm light one, by choice), condensed display type for race names, one plain sans for
+everything else with digits all the same width, and one teal signal. The pace colours
 (green, warm, red) are the only other saturated colours, because they are the things that change
 during a race and the eye should go straight to them.
 
 These are deliberate and they stay:
 
-- **JetBrains Mono, uppercase and tracked, for labels, buttons and data.** It is the timing
-  board. Generic design advice says to drop monospace and small caps labels; that advice is for
-  marketing pages, and following it here would rebrand SendOff.
-- **The race name's last word in italic teal.** One accent word, on purpose.
+- **The race name's last word in italic teal.** One accent word, on purpose, and only on race
+  names.
+- **Small capitals for section labels, and nowhere else.** A label over a section or a figure
+  ("RACE TIME", "PER HOUR SO FAR") is small caps; buttons, tags, badges, values and copy are
+  sentence case.
+
+What changed on 2026-12-04, and why: the board used JetBrains Mono, uppercase and tracked, for
+every label, button and figure, all-caps condensed titles, thin outlined boxes with 3 to 6px
+corners and 11px text throughout. Put next to a product drawn by a designer, that combination is
+what read as generated: a terminal look on every element. Numbers and labels moved to IBM Plex
+Sans with tabular figures (so times still line up), caps kept to section labels, corners grew,
+cards part from the ground by shade, and buttons grew to 14px.
 - **One signal hue.** Teal marks brand, current and live. Nothing else is teal.
 
 ## Colors
@@ -234,7 +244,7 @@ Three faces, each with one job:
 |---|---|
 | Barlow Condensed | Race names and page titles. 800 for the title, 600 italic for the accent word. |
 | IBM Plex Sans | Body copy: explanations, tutorials, notes, feedback. |
-| JetBrains Mono | Labels, buttons, times, distances, every figure. Uppercase and tracked for labels and buttons; normal case for data. |
+| IBM Plex Sans | Also every figure, label and button: times, distances, stats, tags, fields. `font-variant-numeric: tabular-nums` is on the body, so digits keep their width everywhere. Section labels are 11px 600 uppercase at 0.08em; buttons 14px 600 and tags 12px 600, sentence case. Pages use `var(--font-data)`. |
 
 Sizes:
 
@@ -242,13 +252,15 @@ Sizes:
   chart drawn on a fixed 1000-wide canvas and shrunk to a phone takes its labels down to 4px,
   so charts and the elevation profile are drawn at the width they are shown at
   (`Race.charts.lineChart`, `lib/course-view.js`) and redraw when it changes.
-- Labels 11px, tracked 0.1em to 0.2em. Data sublines 12px. Stat values 20px. Body 15px to 16px.
+- Section labels 11px, tracked 0.08em. Tags 12px. Buttons 14px. Data sublines 12px. Stat values
+  20px. Body 15px to 16px.
   Titles 44px, 32px on a phone.
 - **Fields are 16px on any touch screen**, whatever a page sets for a laptop. A phone zooms the
   page into any field under 16px when it is tapped. This is set once in `race-theme.css` under
   `@media (pointer: coarse)`; a field meant to be larger than 16px says so with its own
   `!important` rule (the crew page's time field).
-- Figures that tick (clocks, elapsed time) are monospace, so digits keep their width.
+- Figures that tick (clocks, elapsed time) keep their width through tabular figures, set once on
+  the body; there is no monospace face any more.
 
 ## Layout
 
@@ -256,7 +268,7 @@ Sizes:
   scrolling. One column on a phone; grids of stats are two across.
 - Page padding 32px by 40px on a laptop, 20px by 16px on a phone. Sections 32px apart.
 - Every race page opens the same way: the wordmark, the beta badge and the page's name in a
-  mono caps row; the race name as the title; where the race is underneath in mono.
+  small caps row; the race name as the title; where the race is underneath.
 - **Tap targets.** The crew page's and racer screen's main actions (check in, arrived, save) are
   big, full-width buttons, and must stay that way. Aim for 44px on anything tapped at an aid
   station; the shared `.btn` is about 36px today, which is a known gap.
@@ -285,36 +297,38 @@ the page: a menu, a modal, a toast. Glows belong to the live pulse beside the wo
 
 ## Shapes
 
-Small, square-ish radii, chosen once: 3px for tags and the beta badge, 4px for buttons, fields
-and banners, 6px for cards and panels. Fully round only for the one-tap item chips and dots.
+Rounded, chosen once (2026-12-04): 6px for tags, chips and the beta badge, 10px for buttons,
+fields and banners, 14px for cards, panels and dialogs. Fully round for the one-tap item chips and
+dots. Cards part from the ground by shade with a soft border (#1F2B36 in dark); fields keep a
+strong border, since a field has to look like one.
 
 ## Components
 
-- **Buttons.** Mono caps, 11px, on surface with a strong border. **Primary** is filled teal with
+- **Buttons.** Sentence case, 14px 600, on surface with a strong border, 10px corners. **Primary** is filled teal with
   dark ink, and there is one per region: the thing this screen exists for. **Danger** is red text
   and border, and asks first before anything that cannot be undone. A button that saved turns
   green and says so.
-- **Fields.** Surface fill, strong border, mono. Focus turns the border teal and adds a 3px
+- **Fields.** Surface fill, strong border, the sans. Focus turns the border teal and adds a 3px
   teal glow; the outline stays as a transparent 2px line so Windows high-contrast mode still
   draws one. Every field has a name a screen reader can say: a `<label>`, or an `aria-label`
   when a table header carries the visible one.
-- **Cards and runner cards.** surface-card, 1px border, 6px radius. On the race page a racer's
+- **Cards and runner cards.** surface-card, soft 1px border, 14px radius. On the race page a racer's
   card carries their colour as a bar across its top that fades out; their colour also draws
   their line on the charts and their dot on the map, and nothing else.
-- **Stat tiles.** Label in mono caps (text-muted), value in mono 20px bold (text, or teal when
-  live), subline in mono 12px (text-dim). Tiles divide with 1px borders, not gaps.
+- **Stat tiles.** Label in small caps (text-muted), value 20px bold (text, or teal when live),
+  subline 12px (text-dim), all tabular figures. Tiles divide with 1px borders, not gaps.
 - **Stations, not legs.** Wherever times are read or corrected (the crew page, the race page,
   the printed report), a row is an aid station: its name, the time in, the time out, the time
   spent there, and where the racer came from underneath. Never "A → B" as a row's name: one stop
   split across two rows is how a crew corrects the wrong one.
-- **Tags.** Small mono caps, outlined or tinted, coloured by meaning: drop bag teal, checkpoint
+- **Tags.** 12px 600 sentence case, outlined or tinted, coloured by meaning: drop bag teal, checkpoint
   blue, no crew red, pacer green, skipped warm.
 - **Toasts** have `role="status"` and `aria-live="polite"`; **error banners** have
   `role="alert"`, red text on a faint red tint.
 - **Section heads that fold** (settings) are buttons to a keyboard: `role="button"`, focusable,
   Enter or Space toggles, `aria-expanded` says which way.
 - **Charts.** One line per racer in the racer's colour, 2px, small dots; faint dashed grid;
-  mono 11px axis labels in text-muted; targets dashed in warm, cutoffs dashed in red. On the
+  11px axis labels in text-muted; targets dashed in warm, cutoffs dashed in red. On the
   cumulative chart a racer's projection is dashed and their goal dotted, both in their colour. Every cutoff on
   the race clock is a red dashed vertical line there, labelled up the line with its station. Narrow
   charts label every second or third tick rather than shrink the labels.
@@ -329,7 +343,7 @@ Do:
 
 - Use the tokens. A new colour or face needs a reason that survives the board's logic.
 - Put teal on the one thing to press or the one thing that is live.
-- Keep labels in mono caps and names in Barlow Condensed.
+- Keep small caps for section labels only, and race names in Barlow Condensed.
 - Label every control, and style every link (the browser's default blue is unreadable here).
 - Check every change at 390px wide, with a touch screen emulated.
 - Write copy plainly: say what happens and why, in full sentences. No em dashes in anything a
