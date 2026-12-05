@@ -44,6 +44,9 @@ BILLING = "off"
 # STRIPE_PRICE_MONTHLY = "price_..."
 # STRIPE_PRICE_YEARLY = "price_..."
 # STRIPE_TAX = "true"
+# Pro free for this many days on a first subscription, no card asked for
+# unless TRIAL_CARD = "required". "0" turns the trial off.
+TRIAL_DAYS = "30"
 # Sign in with Google: the OAuth client ID ID tokens must be issued for. Not
 # a secret (Google shows it in the button on every page). Empty turns Google
 # sign-in off and the button is not drawn. See worker/src/worker.js,

@@ -7717,9 +7717,11 @@ async function handleBillingGet(req, env) {
     canSubscribe: open && !!user && user.source === 'kv' && !(bill && billing.paidStatus(bill.status)),
     canManage: !!(bill && bill.customerId && env.STRIPE_SECRET_KEY),
     intervals: open ? Object.keys(billing.prices(env)) : [],
+    trialDays: open ? billing.trialFor(env, bill) : 0,
+    trialCard: billing.trialCardRequired(env),
     plan: ent.plan, paid: !!ent.paid,
     subscription: bill ? { status: bill.status, interval: bill.interval, currentPeriodEnd: bill.currentPeriodEnd,
-      cancelAtPeriodEnd: !!bill.cancelAtPeriodEnd } : null
+      trialEnd: bill.trialEnd || null, cancelAtPeriodEnd: !!bill.cancelAtPeriodEnd } : null
   }, {}, env, req);
 }
 
@@ -7742,7 +7744,8 @@ async function handleBillingCheckout(req, env) {
   }
   try {
     const s = await billing.stripe(env, 'checkout/sessions',
-      billing.checkoutBody(env, { email, customerId: bill && bill.customerId, interval, base: billingBase(env) }));
+      billing.checkoutBody(env, { email, customerId: bill && bill.customerId, interval, base: billingBase(env),
+        trial: billing.trialFor(env, bill) }));
     return json({ url: s.url }, {}, env, req);
   } catch (err) { return json({ error: err.message }, { status: err.status || 502 }, env, req); }
 }

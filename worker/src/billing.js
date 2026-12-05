@@ -21,6 +21,10 @@
 //   STRIPE_PRICE_YEARLY    var      price_... for Pro by the year (optional)
 //   STRIPE_TAX             var      "true" to have Stripe Tax work out tax
 //   BILLING                var      "off" (default), "admins" or "on"
+//   TRIAL_DAYS             var      days of Pro free before the first charge
+//                                   (default 30; "0" for no trial)
+//   TRIAL_CARD             var      "required" to ask for a card to start the
+//                                   trial; by default none is asked for
 //
 // The setup steps are in ROADMAP.md under Billing.
 
@@ -44,6 +48,19 @@ export function openTo(env, session) {
   if (m === 'off' || !env.STRIPE_SECRET_KEY || !env.STRIPE_PRICE_MONTHLY) return false;
   return m === 'on' || !!(session && session.role === 'admin');
 }
+
+// The free trial (asked for 2026-12-05): long enough to plan a first race and
+// run it on Pro. One per account: anybody who has had a subscription before,
+// trial or paid, goes straight to paying. By default no card is asked for to
+// start; if none has been added by the end, Stripe cancels the subscription,
+// nothing is charged and the account goes back to Free.
+export function trialDays(env) {
+  const raw = env && env.TRIAL_DAYS;
+  const n = raw === undefined || raw === null || raw === '' ? 30 : parseInt(raw, 10);
+  return Number.isFinite(n) ? Math.max(0, Math.min(730, n)) : 0;   // 730: Stripe's longest
+}
+export function trialCardRequired(env) { return String((env && env.TRIAL_CARD) || '') === 'required'; }
+export function trialFor(env, bill) { return bill ? 0 : trialDays(env); }
 
 export function prices(env) {
   const out = {};
@@ -86,8 +103,13 @@ export async function stripe(env, path, body) {
 // account's address goes in three places so every later event can be tied
 // back to it whichever object it carries: the session, the subscription's
 // metadata, and (for somebody who has paid before) the customer itself.
-export function checkoutBody(env, { email, customerId, interval, base }) {
+export function checkoutBody(env, { email, customerId, interval, base, trial = 0 }) {
   const price = prices(env)[interval];
+  const sub = { metadata: { email } };
+  if (trial > 0) {
+    sub.trial_period_days = trial;
+    if (!trialCardRequired(env)) sub.trial_settings = { end_behavior: { missing_payment_method: 'cancel' } };
+  }
   return {
     mode: 'subscription',
     'line_items[0][price]': price,
@@ -95,7 +117,8 @@ export function checkoutBody(env, { email, customerId, interval, base }) {
     client_reference_id: email,
     ...(customerId ? { customer: customerId } : { customer_email: email }),
     metadata: { email },
-    subscription_data: { metadata: { email } },
+    subscription_data: sub,
+    ...(trial > 0 && !trialCardRequired(env) ? { payment_method_collection: 'if_required' } : {}),
     allow_promotion_codes: 'true',
     ...(String(env.STRIPE_TAX) === 'true'
       ? { 'automatic_tax[enabled]': 'true', ...(customerId ? { 'customer_update[address]': 'auto' } : {}) } : {}),
@@ -141,6 +164,7 @@ export function fromSubscription(sub) {
     priceId: (price && price.id) || null,
     interval: (price && price.recurring && price.recurring.interval) || null,
     currentPeriodEnd: end ? new Date(end * 1000).toISOString() : null,
+    trialEnd: sub && sub.trial_end ? new Date(sub.trial_end * 1000).toISOString() : null,
     cancelAtPeriodEnd: !!sub.cancel_at_period_end
   };
 }

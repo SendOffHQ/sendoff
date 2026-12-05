@@ -1089,13 +1089,28 @@ Turning it on, in order:
    `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY` and `BILLING = "admins"`.
    Admins now see the Plan section; nobody else does.
 6. **Try it.** Pay with Stripe's test card (4242 4242 4242 4242), check the
-   account shows Pro, cancel from Manage billing, check it goes back.
+   account shows Pro, cancel from Manage billing, check it goes back. Then
+   the trial (below): start one with no card, check the account says
+   "Pro trial", and use a Stripe test clock to run it past day 30 both with
+   and without a card added.
 7. **Before anybody is charged:** decide the grandfathering date (below),
    switch `DEFAULT_PLAN` from `pro` so new accounts start on free, decide on
    tax (`STRIPE_TAX = "true"` once Stripe Tax is set up, or use a merchant of
    record instead), and put subscription terms in `terms.html`.
 8. **Live.** Repeat 2 to 5 in live mode with the `sk_live_...` key and the live
    webhook secret, then `BILLING = "on"`.
+
+**The free trial** (asked for 2026-12-05): a first subscription starts with
+30 days of Pro free, so somebody can plan and run their first race on it.
+`TRIAL_DAYS` in `wrangler.toml` sets the length (`"0"` turns it off). No card
+is asked for to start; with none added by the end, Stripe cancels, nothing is
+charged and the account goes back to Free. `TRIAL_CARD = "required"` asks for
+a card up front instead, and Stripe then charges on day 30 unless cancelled.
+One per account: anybody who has had a subscription before goes straight to
+paying. In Stripe, turn on Settings, Billing, Subscriptions, "send a reminder
+email 7 days before a free trial ends", which also gives a no-card trialist a
+link to add one. A deleted and recreated account would get another trial,
+since deleting removes the record that says one was used.
 
 Still the same decision as before on scale: the free tier's caps are
 "1 runner per race" and "2 crew editors", both enforced in the worker today.

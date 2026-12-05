@@ -276,13 +276,17 @@ const server = http.createServer((req, res) => {
   if (url.pathname === '/api/delete-me-last') return send(200, JSON.stringify(lastDeleteMe), 'application/json');
   if (url.pathname === '/api/billing-on') { billingState = 'on'; return send(200, '{"ok":true}'); }
   if (url.pathname === '/api/billing-subscribed') { billingState = 'subscribed'; return send(200, '{"ok":true}'); }
+  if (url.pathname === '/api/billing-trialing') { billingState = 'trialing'; return send(200, '{"ok":true}'); }
   if (url.pathname === '/api/billing' && req.method === 'GET') {
     if (!req.headers.authorization) return send(401, '{"error":"Unauthorized"}', 'application/json');
-    const sub = billingState === 'subscribed';
+    const sub = billingState === 'subscribed' || billingState === 'trialing';
     return send(200, JSON.stringify(billingState === 'off'
-      ? { enabled: false, canSubscribe: false, canManage: false, intervals: [], plan: 'pro', paid: false, subscription: null }
-      : { enabled: true, canSubscribe: !sub, canManage: sub, intervals: ['month', 'year'], plan: sub ? 'pro' : 'free', paid: sub,
-          subscription: sub ? { status: 'active', interval: 'month', currentPeriodEnd: '2026-12-23T00:00:00Z', cancelAtPeriodEnd: false } : null }), 'application/json');
+      ? { enabled: false, canSubscribe: false, canManage: false, intervals: [], trialDays: 0, plan: 'pro', paid: false, subscription: null }
+      : { enabled: true, canSubscribe: !sub, canManage: sub, intervals: ['month', 'year'], trialDays: sub ? 0 : 30, trialCard: false,
+          plan: sub ? 'pro' : 'free', paid: sub,
+          subscription: !sub ? null : billingState === 'trialing'
+            ? { status: 'trialing', interval: 'month', currentPeriodEnd: '2027-01-04T00:00:00Z', trialEnd: '2027-01-04T00:00:00Z', cancelAtPeriodEnd: false }
+            : { status: 'active', interval: 'month', currentPeriodEnd: '2026-12-23T00:00:00Z', cancelAtPeriodEnd: false } }), 'application/json');
   }
   if (url.pathname === '/api/billing/checkout' || url.pathname === '/api/billing/portal') {
     let body = '';

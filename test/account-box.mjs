@@ -117,8 +117,9 @@ console.log('\nwith billing switched on');
 await page.evaluate(async () => { await fetch('/api/google-off').catch(() => {}); await fetch('/api/billing-on'); });
 await openAccount();
 ok('a Plan section, saying Free', (await rows())[0], ['Plan', 'Free']);
-ok('offering Pro by the month and the year', await page.$$eval('[data-acct-upgrade]', e => e.map(x => x.textContent.trim())),
-  ['Pro, by the month', 'Pro, by the year']);
+ok('offering a 30-day free trial, then by the month or the year', await page.$$eval('[data-acct-upgrade]', e => e.map(x => x.textContent.trim())),
+  ['Try Pro free for 30 days, then by the month', 'Try Pro free for 30 days, then by the year']);
+ok('saying no card is needed to start', /No card is needed to start/.test(await page.textContent('.modal-box')), true);
 ok('and saying who takes the payment', /Stripe, on its own page/.test(await page.textContent('.modal-box')), true);
 await Promise.all([page.waitForURL(/profile/), page.click('[data-acct-upgrade="month"]')]);
 await page.waitForSelector('#billing-back:not([hidden])', { timeout: 10000 });
@@ -126,6 +127,12 @@ ok('choosing one asks for that checkout', await page.evaluate(async () => (await
   { path: '/api/billing/checkout', interval: 'month' });
 ok('and coming back says what happens next', /You are on Pro as soon as Stripe confirms/.test(await page.textContent('#billing-back')), true);
 ok('once: the address is tidied', page.url().includes('billing='), false);
+
+console.log('\non the trial');
+await page.evaluate(async () => { await fetch('/api/billing-trialing'); });
+await openAccount();
+ok('says it is the trial, when it ends, and what then', /^Pro trial · ends .+, then by the month$/.test((await rows())[0][1]), true);
+ok('no second trial offered', await page.$$eval('[data-acct-upgrade]', e => e.length), 0);
 
 console.log('\nsubscribed');
 await page.evaluate(async () => { await fetch('/api/billing-subscribed'); });

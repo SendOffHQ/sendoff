@@ -101,6 +101,10 @@ ok('tied to the account three ways', [made.body.get('client_reference_id'), made
 ok('and back to the profile page either way', [made.body.get('success_url'), made.body.get('cancel_url')],
   ['https://sendoff.run/profile?billing=done', 'https://sendoff.run/profile?billing=cancelled']);
 ok('no tax line unless asked for', made.body.get('automatic_tax[enabled]'), null);
+ok('a first subscription starts with 30 days free, no card asked for',
+  [made.body.get('subscription_data[trial_period_days]'), made.body.get('payment_method_collection'),
+   made.body.get('subscription_data[trial_settings][end_behavior][missing_payment_method]')], ['30', 'if_required', 'cancel']);
+ok('the account page is told about the trial', (await j(await call('/billing', { token: payer })))[1].trialDays, 30);
 
 console.log('\nwhat Stripe says');
 ok('an unsigned event is refused', (await call('/stripe/webhook', { raw: '{}' })).status, 400);
@@ -147,6 +151,21 @@ await send(event('customer.subscription.deleted', sub('canceled'), t0 + 40));
 ok('the plan goes back to the one an admin set, free here', await planOf(payer), ['free', false]);
 ok('and the account page offers Pro again', (await j(await call('/billing', { token: payer })))[1].canSubscribe, true);
 ok('with the customer kept, so paying again reuses it', (await call('/billing/checkout', { token: payer, body: {} }), stripeCalls.at(-1).body.get('customer')), 'cus_1');
+ok('but no second free trial', [stripeCalls.at(-1).body.get('subscription_data[trial_period_days]'), stripeCalls.at(-1).body.get('payment_method_collection'),
+  (await j(await call('/billing', { token: payer })))[1].trialDays], [null, null, 0]);
+
+console.log('\nthe trial, set differently');
+const fresh = (await import('../src/billing.js'));
+const bodyWith = (e, trial) => new URLSearchParams(fresh.form(fresh.checkoutBody({ STRIPE_PRICE_MONTHLY: 'price_m', ...e },
+  { email: 'a@b.c', interval: 'month', base: 'https://x', trial })));
+ok('TRIAL_CARD = required asks for a card, and Stripe charges at the end',
+  [bodyWith({ TRIAL_CARD: 'required' }, 30).get('subscription_data[trial_period_days]'), bodyWith({ TRIAL_CARD: 'required' }, 30).get('payment_method_collection'),
+   bodyWith({ TRIAL_CARD: 'required' }, 30).get('subscription_data[trial_settings][end_behavior][missing_payment_method]')], ['30', null, null]);
+ok('TRIAL_DAYS sets the length, 0 turns it off, nonsense is none',
+  [fresh.trialDays({}), fresh.trialDays({ TRIAL_DAYS: '14' }), fresh.trialDays({ TRIAL_DAYS: '0' }), fresh.trialDays({ TRIAL_DAYS: 'x' }), fresh.trialDays({ TRIAL_DAYS: '9999' })],
+  [30, 14, 0, 0, 730]);
+ok('a trialing subscription keeps Pro and records when the trial ends',
+  [fresh.paidStatus('trialing'), fresh.fromSubscription(sub('trialing', { trial_end: 1800000000 })).trialEnd], [true, '2027-01-15T08:00:00.000Z']);
 
 console.log('\nswitched back off');
 env = { ...base, STRIPE_SECRET_KEY: 'sk_test_x' };
