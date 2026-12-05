@@ -7717,8 +7717,7 @@ async function handleBillingGet(req, env) {
     canSubscribe: open && !!user && user.source === 'kv' && !(bill && billing.paidStatus(bill.status)),
     canManage: !!(bill && bill.customerId && env.STRIPE_SECRET_KEY),
     intervals: open ? Object.keys(billing.prices(env)) : [],
-    trialDays: open ? billing.trialFor(env, bill) : 0,
-    trialCard: billing.trialCardRequired(env),
+    trialDays: open ? billing.trialFor(env, bill, await trialUsedBefore(env, email)) : 0,
     plan: ent.plan, paid: !!ent.paid,
     subscription: bill ? { status: bill.status, interval: bill.interval, currentPeriodEnd: bill.currentPeriodEnd,
       trialEnd: bill.trialEnd || null, cancelAtPeriodEnd: !!bill.cancelAtPeriodEnd } : null
@@ -7745,7 +7744,7 @@ async function handleBillingCheckout(req, env) {
   try {
     const s = await billing.stripe(env, 'checkout/sessions',
       billing.checkoutBody(env, { email, customerId: bill && bill.customerId, interval, base: billingBase(env),
-        trial: billing.trialFor(env, bill) }));
+        trial: billing.trialFor(env, bill, await trialUsedBefore(env, email)) }));
     return json({ url: s.url }, {}, env, req);
   } catch (err) { return json({ error: err.message }, { status: err.status || 502 }, env, req); }
 }
@@ -7766,8 +7765,22 @@ async function handleBillingPortal(req, env) {
 // arrive out of order and more than once, so an older event never overwrites
 // a newer one for the same subscription, and a finished subscription never
 // takes Pro off an account that has since started a new one.
+// Whether this address has had a trial before, on this account or one since
+// deleted (billing.trialFingerprint).
+async function trialUsedBefore(env, email) {
+  if (!env.AUTH_KV || !email) return false;
+  return (await env.AUTH_KV.get('trialused:' + await billing.trialFingerprint(env, email))) !== null;
+}
+
 async function applySubscription(env, email, sub, eventCreated) {
   email = normalizeEmail(email);
+  // Recorded first, whatever else this event turns out to be: a subscription
+  // that ever had a trial means the address has had its one. Kept when the
+  // account is deleted; holds only the date.
+  if (sub && sub.trial_end) {
+    const k = 'trialused:' + await billing.trialFingerprint(env, email);
+    if ((await env.AUTH_KV.get(k)) === null) await env.AUTH_KV.put(k, new Date().toISOString().slice(0, 10));
+  }
   const was = (await readBilling(env, email)) || {};
   const now = billing.fromSubscription(sub);
   if (was.subscriptionId === now.subscriptionId && (was.lastEventAt || 0) > eventCreated) return 'stale';

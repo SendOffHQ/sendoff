@@ -21,10 +21,10 @@
 //   STRIPE_PRICE_YEARLY    var      price_... for Pro by the year (optional)
 //   STRIPE_TAX             var      "true" to have Stripe Tax work out tax
 //   BILLING                var      "off" (default), "admins" or "on"
-//   TRIAL_DAYS             var      days of Pro free before the first charge
+//   TRIAL_DAYS             var      days of Pro free on a first subscription
 //                                   (default 30; "0" for no trial)
-//   TRIAL_CARD             var      "required" to ask for a card to start the
-//                                   trial; by default none is asked for
+//   TRIAL_KEY              secret   optional; keys the trial fingerprint below
+//                                   (JWT_SECRET is used when it is not set)
 //
 // The setup steps are in ROADMAP.md under Billing.
 
@@ -50,17 +50,40 @@ export function openTo(env, session) {
 }
 
 // The free trial (asked for 2026-12-05): long enough to plan a first race and
-// run it on Pro. One per account: anybody who has had a subscription before,
-// trial or paid, goes straight to paying. By default no card is asked for to
-// start; if none has been added by the end, Stripe cancels the subscription,
-// nothing is charged and the account goes back to Free.
+// run it on Pro. NEVER asks for a card. A trial that takes a card and charges
+// it when somebody forgets is a decision Jason made against, on purpose: if
+// nobody adds a card, Stripe cancels at the end, nothing is charged and the
+// account goes back to Free. Do not add a card-up-front option.
+//
+// One per person. Anybody who has had a subscription goes straight to paying,
+// and so does an address that had a trial on an account since deleted: see
+// trialFingerprint.
 export function trialDays(env) {
   const raw = env && env.TRIAL_DAYS;
   const n = raw === undefined || raw === null || raw === '' ? 30 : parseInt(raw, 10);
   return Number.isFinite(n) ? Math.max(0, Math.min(730, n)) : 0;   // 730: Stripe's longest
 }
-export function trialCardRequired(env) { return String((env && env.TRIAL_CARD) || '') === 'required'; }
-export function trialFor(env, bill) { return bill ? 0 : trialDays(env); }
+export function trialFor(env, bill, usedBefore) { return bill || usedBefore ? 0 : trialDays(env); }
+
+// What is kept, for good, once an address has had a trial: a keyed one-way
+// hash of it (HMAC-SHA256), so the same address cannot start a second trial
+// after deleting the account, and nothing that can be turned back into the
+// address. The address is folded first so its obvious variants count as the
+// same one: case, a +tag, and the dots Gmail ignores.
+export function foldEmail(email) {
+  let [local, domain] = String(email || '').trim().toLowerCase().split('@');
+  if (!domain) return local || '';
+  local = local.split('+')[0];
+  if (domain === 'gmail.com' || domain === 'googlemail.com') { local = local.replace(/\./g, ''); domain = 'gmail.com'; }
+  return local + '@' + domain;
+}
+export async function trialFingerprint(env, email) {
+  const secret = (env && (env.TRIAL_KEY || env.JWT_SECRET)) || '';
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode('trial:' + secret),
+    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(foldEmail(email))));
+  return [...mac].map(b => b.toString(16).padStart(2, '0')).join('');
+}
 
 export function prices(env) {
   const out = {};
@@ -108,7 +131,7 @@ export function checkoutBody(env, { email, customerId, interval, base, trial = 0
   const sub = { metadata: { email } };
   if (trial > 0) {
     sub.trial_period_days = trial;
-    if (!trialCardRequired(env)) sub.trial_settings = { end_behavior: { missing_payment_method: 'cancel' } };
+    sub.trial_settings = { end_behavior: { missing_payment_method: 'cancel' } };
   }
   return {
     mode: 'subscription',
@@ -118,7 +141,7 @@ export function checkoutBody(env, { email, customerId, interval, base, trial = 0
     ...(customerId ? { customer: customerId } : { customer_email: email }),
     metadata: { email },
     subscription_data: sub,
-    ...(trial > 0 && !trialCardRequired(env) ? { payment_method_collection: 'if_required' } : {}),
+    ...(trial > 0 ? { payment_method_collection: 'if_required' } : {}),
     allow_promotion_codes: 'true',
     ...(String(env.STRIPE_TAX) === 'true'
       ? { 'automatic_tax[enabled]': 'true', ...(customerId ? { 'customer_update[address]': 'auto' } : {}) } : {}),

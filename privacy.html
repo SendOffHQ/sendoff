@@ -398,10 +398,14 @@
   email address, so the payment can be tied to your account, and keeps what you give it on its page
   under <a href="https://stripe.com/privacy">its own privacy policy</a>. Changing or cancelling the
   subscription happens on Stripe's page too, reached from Account in the menu.</p>
-<p id="trial">A first subscription starts with a free trial of Pro, 30 days as things stand. Starting it
-  asks for no card. If you add one before it ends, Pro carries on and the first payment is taken then;
-  if you don't, Stripe ends the subscription, nothing is charged, and your account goes back to Free.
-  Each account gets one trial.</p>
+<p id="trial">A first subscription starts with a free trial of Pro, 30 days as things stand. It never
+  asks for a card. If you add one before it ends, Pro carries on and the first payment is taken then;
+  if you don't, Stripe ends the subscription, nothing is charged, and your account goes back to Free.</p>
+<p>Each person gets one trial. So that deleting an account and making a new one doesn't start a
+  second, SendOff keeps one thing after an account with a trial is deleted: a fingerprint of the email
+  address and the date of the trial. The fingerprint is a keyed one-way hash (HMAC-SHA256): it can tell
+  that the same address is back, but it cannot be turned back into the address, and nothing else about
+  you or the account is kept with it.</p>
 <p>SendOff keeps, in Cloudflare KV beside your account, Stripe's identifiers for you and your
   subscription, its status, whether it is monthly or yearly, when a trial ends, when it renews or ends, and when that
   last changed. That is what decides whether your account is on Pro. It is kept while your account
@@ -529,6 +533,6 @@
     <span aria-hidden="true"> &middot; </span><a class="intro-link" href="mailto:info@sendoff.run">info@sendoff.run</a></div>
 </footer>
 
-<script src="lib/race-core.js?v=d7f7cf79"></script>
+<script src="lib/race-core.js?v=905f57f4"></script>
 </body>
 </html>

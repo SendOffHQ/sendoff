@@ -1102,15 +1102,18 @@ Turning it on, in order:
 
 **The free trial** (asked for 2026-12-05): a first subscription starts with
 30 days of Pro free, so somebody can plan and run their first race on it.
-`TRIAL_DAYS` in `wrangler.toml` sets the length (`"0"` turns it off). No card
-is asked for to start; with none added by the end, Stripe cancels, nothing is
-charged and the account goes back to Free. `TRIAL_CARD = "required"` asks for
-a card up front instead, and Stripe then charges on day 30 unless cancelled.
-One per account: anybody who has had a subscription before goes straight to
-paying. In Stripe, turn on Settings, Billing, Subscriptions, "send a reminder
-email 7 days before a free trial ends", which also gives a no-card trialist a
-link to add one. A deleted and recreated account would get another trial,
-since deleting removes the record that says one was used.
+`TRIAL_DAYS` in `wrangler.toml` sets the length (`"0"` turns it off). **It
+never asks for a card**, by decision: a trial that charges people who forgot
+to cancel is not something SendOff does. With no card added by the end,
+Stripe cancels, nothing is charged and the account goes back to Free. One per
+person: anybody who has had a subscription goes straight to paying, and so
+does an address that had a trial on an account since deleted, recognised by
+a keyed one-way fingerprint of the address kept under `trialused:` (see
+`billing.trialFingerprint`; `privacy.html#trial` says so). Keyed with
+`TRIAL_KEY` if set, else `JWT_SECRET`: set `TRIAL_KEY` before launch, or
+rotating `JWT_SECRET` would forget every trial. In Stripe, turn on Settings,
+Billing, Subscriptions, "send a reminder email 7 days before a free trial
+ends", which gives a trialist a link to add a card if they want to stay.
 
 Still the same decision as before on scale: the free tier's caps are
 "1 runner per race" and "2 crew editors", both enforced in the worker today.

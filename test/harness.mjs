@@ -282,7 +282,7 @@ const server = http.createServer((req, res) => {
     const sub = billingState === 'subscribed' || billingState === 'trialing';
     return send(200, JSON.stringify(billingState === 'off'
       ? { enabled: false, canSubscribe: false, canManage: false, intervals: [], trialDays: 0, plan: 'pro', paid: false, subscription: null }
-      : { enabled: true, canSubscribe: !sub, canManage: sub, intervals: ['month', 'year'], trialDays: sub ? 0 : 30, trialCard: false,
+      : { enabled: true, canSubscribe: !sub, canManage: sub, intervals: ['month', 'year'], trialDays: sub ? 0 : 30,
           plan: sub ? 'pro' : 'free', paid: sub,
           subscription: !sub ? null : billingState === 'trialing'
             ? { status: 'trialing', interval: 'month', currentPeriodEnd: '2027-01-04T00:00:00Z', trialEnd: '2027-01-04T00:00:00Z', cancelAtPeriodEnd: false }

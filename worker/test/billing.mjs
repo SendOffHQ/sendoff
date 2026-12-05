@@ -101,7 +101,7 @@ ok('tied to the account three ways', [made.body.get('client_reference_id'), made
 ok('and back to the profile page either way', [made.body.get('success_url'), made.body.get('cancel_url')],
   ['https://sendoff.run/profile?billing=done', 'https://sendoff.run/profile?billing=cancelled']);
 ok('no tax line unless asked for', made.body.get('automatic_tax[enabled]'), null);
-ok('a first subscription starts with 30 days free, no card asked for',
+ok('a first subscription starts with 30 days free, never asking for a card',
   [made.body.get('subscription_data[trial_period_days]'), made.body.get('payment_method_collection'),
    made.body.get('subscription_data[trial_settings][end_behavior][missing_payment_method]')], ['30', 'if_required', 'cancel']);
 ok('the account page is told about the trial', (await j(await call('/billing', { token: payer })))[1].trialDays, 30);
@@ -154,13 +154,28 @@ ok('with the customer kept, so paying again reuses it', (await call('/billing/ch
 ok('but no second free trial', [stripeCalls.at(-1).body.get('subscription_data[trial_period_days]'), stripeCalls.at(-1).body.get('payment_method_collection'),
   (await j(await call('/billing', { token: payer })))[1].trialDays], [null, null, 0]);
 
+console.log('\nthe trial, after the account is deleted');
+await send(event('customer.subscription.updated', sub('canceled', { trial_end: 1800000000 }), t0 - 100));
+const marks = [...kv.keys()].filter(k => k.startsWith('trialused:'));
+ok('a subscription that had a trial leaves one fingerprint', marks.length, 1);
+ok('which holds only the date, and not the address anywhere', [/^\d{4}-\d\d-\d\d$/.test(kv.get(marks[0])),
+  marks[0].toLowerCase().includes(PAYER.split('@')[0].toLowerCase()), String(kv.get(marks[0])).includes('@')], [true, false, false]);
+const kept = kv.get('billing:' + PAYER);
+kv.delete('billing:' + PAYER);   // the account's billing record, as deleting the account removes it
+[, b] = await j(await call('/billing', { token: payer }));
+ok('the same address, with no billing record left, gets no second trial', b.trialDays, 0);
+await call('/billing/checkout', { token: payer, body: {} });
+ok('and its checkout has none', stripeCalls.at(-1).body.get('subscription_data[trial_period_days]'), null);
+kv.set('billing:' + PAYER, kept);
+const fp = (await import('../src/billing.js')).trialFingerprint;
+ok('Upper case, a +tag and Gmail dots are the same address',
+  new Set(await Promise.all(['jo.smith@gmail.com', 'JoSmith+race@Gmail.com', 'josmith@googlemail.com'].map(e => fp({ JWT_SECRET: 's' }, e)))).size, 1);
+ok('a different key gives a different fingerprint', (await fp({ TRIAL_KEY: 'a' }, 'x@y.z')) !== (await fp({ TRIAL_KEY: 'b' }, 'x@y.z')), true);
+
 console.log('\nthe trial, set differently');
 const fresh = (await import('../src/billing.js'));
 const bodyWith = (e, trial) => new URLSearchParams(fresh.form(fresh.checkoutBody({ STRIPE_PRICE_MONTHLY: 'price_m', ...e },
   { email: 'a@b.c', interval: 'month', base: 'https://x', trial })));
-ok('TRIAL_CARD = required asks for a card, and Stripe charges at the end',
-  [bodyWith({ TRIAL_CARD: 'required' }, 30).get('subscription_data[trial_period_days]'), bodyWith({ TRIAL_CARD: 'required' }, 30).get('payment_method_collection'),
-   bodyWith({ TRIAL_CARD: 'required' }, 30).get('subscription_data[trial_settings][end_behavior][missing_payment_method]')], ['30', null, null]);
 ok('TRIAL_DAYS sets the length, 0 turns it off, nonsense is none',
   [fresh.trialDays({}), fresh.trialDays({ TRIAL_DAYS: '14' }), fresh.trialDays({ TRIAL_DAYS: '0' }), fresh.trialDays({ TRIAL_DAYS: 'x' }), fresh.trialDays({ TRIAL_DAYS: '9999' })],
   [30, 14, 0, 0, 730]);
