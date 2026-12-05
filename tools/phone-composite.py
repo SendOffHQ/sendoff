@@ -1,7 +1,7 @@
 # Puts the app's real screenshots onto Jason's phone in photos he took at the
 # Sangre de Cristo 100 with the screen switched off. Run by `npm run shots`
 # after it captures brand/marketing/shot-pit.png and shot-race.png; it writes
-# phone-pit.jpg and phone-map.jpg next to them, which the landing page shows.
+# phone-pit.jpg, phone-map.jpg and phone-racer.jpg next to them, which the landing page shows.
 #
 #   python3 tools/phone-composite.py        (needs Pillow, numpy and scipy)
 #
@@ -27,16 +27,22 @@ M = os.path.join(ROOT, 'brand', 'marketing')
 # Corners set by hand in the corner editor (an Artifact, 5 December 2026).
 HAND = [(665, 405), (1036, 362.5), (1013.5, 1325.5), (616.5, 1303)]
 LOG_CLOSE = [(583, 113), (1220, 144), (1035, 1753), (422, 1645)]
+TRUNK = [(694, 691.5), (861, 697.5), (790, 1161), (610.5, 1083.5)]
+# Estimated by hand from zoomed tiles; refine in the corner editor.
+LICHEN = [(327.9, 113.1), (773.1, 109.1), (896.2, 1213.2), (478.8, 1230.5)]
+LOG_UPRIGHT = [(511, 167), (1178, 155), (1078, 1755), (411, 1700)]
 JOBS = [
-    # blank photo, screenshot, output, screen corners, crop to 4:5, keep what is in front.
-    # The hand photo keeps the crew page here: the landing page's words beside
-    # it are about the crew page. The racer-page version is a spare below.
-    ('blank/phone-hand.jpg', 'shot-pit.png', 'phone-pit.jpg', HAND, (390, 270, 1290, 1395), False),
-    ('blank/phone-log-close.jpg', 'shot-map.png', 'phone-map.jpg', LOG_CLOSE, (0, 90, 1500, 1965), False),
+    # blank photo, screenshot, output, screen corners, how much of the crop's
+    # height the screen fills, keep what is in front. The crop is 4:5 and
+    # centred on the screen, so the phone has equal room above and below.
+    ('blank/phone-trunk.jpg', 'shot-pit.png', 'phone-pit.jpg', TRUNK, 0.6, False),
+    ('blank/phone-lichen.jpg', 'shot-map.png', 'phone-map.jpg', LICHEN, 0.86, True),
+    ('blank/phone-log-upright.jpg', 'shot-racer.png', 'phone-racer.jpg', LOG_UPRIGHT, 0.88, False),
 ]
 # Spares for later (posts, slides), not on the site: the whole photo, no crop.
 SPARES = [
     ('blank/phone-hand.jpg', 'shot-racer.png', 'phones/hand-racer.jpg', HAND, False),
+    ('blank/phone-hand.jpg', 'shot-pit.png', 'phones/hand-crew.jpg', HAND, False),
     ('blank/phone-trunk.jpg', 'shot-race-live.png', 'phones/trunk-race-live.jpg',
      [(694, 691.5), (861, 697.5), (790, 1161), (610.5, 1083.5)], False),
     ('blank/phone-weathered-wood.jpg', 'shot-charts.png', 'phones/weathered-wood-charts.jpg',
@@ -93,8 +99,21 @@ def composite(photo, shot, quad, keep_front):
     return Image.fromarray((o * 255).clip(0, 255).astype('uint8'))
 
 
-for blank, shot, out, quad, crop, keep in JOBS:
-    img = composite(os.path.join(M, blank), os.path.join(M, shot), quad, keep).crop(crop)
+def centred_crop(size, quad, fill):
+    # A 4:5 box centred on the screen, as large as fill asks, shrunk if the
+    # photo's edge would otherwise pull the phone off centre.
+    W, H = size
+    xs, ys = [p[0] for p in quad], [p[1] for p in quad]
+    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    h = (max(ys) - min(ys)) / fill
+    h = min(h, 2 * cy, 2 * (H - cy), 2 * min(cx, W - cx) * 5 / 4)
+    w = h * 4 / 5
+    return tuple(round(v) for v in (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2))
+
+
+for blank, shot, out, quad, fill, keep in JOBS:
+    img = composite(os.path.join(M, blank), os.path.join(M, shot), quad, keep)
+    img = img.crop(centred_crop(img.size, quad, fill))
     img = img.resize((OUT_WIDTH, round(OUT_WIDTH * img.height / img.width)), Image.LANCZOS)
     # Saved without EXIF: Pillow writes none unless asked.
     img.save(os.path.join(M, out), quality=82, optimize=True, progressive=True)
