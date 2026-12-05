@@ -30,7 +30,11 @@ const HASH_LEN = 8;
 // kept: pages sit at three different depths and rewriting that would break
 // them. The extension is required, which is what keeps this off the prose in
 // brand/index.html that talks about "?v=" without naming a file.
-const REF = /((?:\.\.\/|\/)?lib\/[\w.-]+\.(?:js|css))\?v=[\w.-]+/g;
+// The landing page's pictures too (brand/marketing): /brand/* may be held for
+// a day, so a re-taken screenshot otherwise kept showing the old one.
+const REF = /((?:\.\.\/|\/)?(?:lib|brand\/marketing)\/[\w.-]+\.(?:js|css|png|jpg))\?v=[\w.-]+/g;
+// The repo path a reference names, without the ../ or / it was written with.
+const assetOf = (ref) => ref.replace(/^(?:\.\.\/)+|^\//, '');
 
 export function hashOf(assetPath) {
   return createHash('sha256').update(fs.readFileSync(assetPath)).digest('hex').slice(0, HASH_LEN);
@@ -56,7 +60,7 @@ export function survey() {
   for (const page of htmlFiles()) {
     const html = fs.readFileSync(page, 'utf8');
     for (const m of html.matchAll(REF)) {
-      const asset = 'lib/' + path.basename(m[1]);
+      const asset = assetOf(m[1]);
       const full = path.join(ROOT, asset);
       if (!fs.existsSync(full)) {
         rows.push({ page, asset, ref: m[0], missing: true });
@@ -97,7 +101,7 @@ function stamp() {
     const before = fs.readFileSync(page, 'utf8');
     let hits = 0;
     const after = before.replace(REF, (whole, ref) => {
-      const asset = 'lib/' + path.basename(ref);
+      const asset = assetOf(ref);
       const full = path.join(ROOT, asset);
       if (!fs.existsSync(full)) {
         console.warn(`  ! ${path.relative(ROOT, page)} asks for ${asset}, which is not there`);

@@ -155,12 +155,6 @@
   ol.steps b { display: block; font-size: 17px; margin-bottom: 6px; }
   ol.steps p { font-size: 15px; line-height: 1.55; color: var(--text-dim); }
 
-  /* ---------- photographs from the course ---------- */
-  .course-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 28px; }
-  .course-strip figure { margin: 0; }
-  .course-strip img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
-  .course-strip figcaption { margin-top: 6px; font-size: 13px; color: var(--text-muted); }
-
   /* ---------- founder ---------- */
   .founder { display: grid; gap: 28px; align-items: start; }
   .portrait {
@@ -238,7 +232,6 @@
     .feature { grid-template-columns: 1fr 1fr; gap: 56px; }
     .feature.flip .shot-col { order: 2; }
     ol.steps { grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .course-strip { grid-template-columns: repeat(4, 1fr); gap: 14px; }
     .founder { grid-template-columns: 320px 1fr; gap: 48px; }
     .beta-grid { grid-template-columns: 1fr 1fr; gap: 48px; }
     section { padding: 80px 0 8px; }
@@ -281,7 +274,7 @@
         link can follow along, and every public race stays readable forever.</p>
     </div>
     <figure class="hero-photo">
-      <img src="/brand/marketing/hero-sangre.jpg" width="900" height="1125"
+      <img src="/brand/marketing/hero-sangre.jpg?v=dc1e3b65" width="900" height="1125"
            alt="Jason, who built SendOff, smiling in a running vest on a footbridge over a mountain creek during the Sangre de Cristo 100.">
       <figcaption>Jason at the Sangre de Cristo 100, September 2026.</figcaption>
     </figure>
@@ -308,7 +301,7 @@
 
     <div class="feature">
       <div class="shot-col">
-        <img class="shot" src="/brand/marketing/shot-pit.png" width="390" height="844"
+        <img class="shot" src="/brand/marketing/shot-pit.png?v=d9e21a39" width="390" height="844"
              alt="The SendOff crew page on a phone during a race. It shows the racer on
                   course for twenty minutes and one large button reading Check in at
                   Mountainside, with fields for calories, fluid and notes below it.">
@@ -329,7 +322,7 @@
 
     <div class="feature flip">
       <div class="shot-col">
-        <img class="shot" src="/brand/marketing/shot-race.png" width="390" height="844"
+        <img class="shot" src="/brand/marketing/shot-race.png?v=5e89b0d7" width="390" height="844"
              alt="The SendOff race page on a phone, showing the Six-0 Trail Marathon
                   with start and final cutoff times and a racer card with legs
                   completed, race time, course and pit totals, elevation and pace.">
@@ -365,28 +358,11 @@
     </ol>
   </section>
 
-    <!-- Photographs Jason took on course and posted to the races' own photo
-       strips. Square crops; the captions say which race, and nothing more. -->
-  <section id="course" aria-labelledby="course-h">
-    <p class="eyebrow">From the course</p>
-    <h2 id="course-h">Photos from the races SendOff has crewed</h2>
-    <div class="course-strip">
-      <figure><img src="/brand/marketing/course-sangre-dawn.jpg" width="720" height="720" loading="lazy"
-        alt="A rocky trail through yellowing scrub at dawn, a wide valley and far mountains below."><figcaption>Sangre de Cristo 100</figcaption></figure>
-      <figure><img src="/brand/marketing/course-rio-sunrise.jpg" width="720" height="720" loading="lazy"
-        alt="Runners climbing a golden grass hill toward an oak tree, the sun rising behind it."><figcaption>Rio del Lago 100</figcaption></figure>
-      <figure><img src="/brand/marketing/course-sangre-aspens.jpg" width="720" height="720" loading="lazy"
-        alt="Golden aspens and pines across a valley, a dead tree in front, a mountain under white clouds."><figcaption>Sangre de Cristo 100</figcaption></figure>
-      <figure><img src="/brand/marketing/course-rio-canyon.jpg" width="720" height="720" loading="lazy"
-        alt="The American River running white through a forested canyon, seen from the trail above."><figcaption>Rio del Lago 100</figcaption></figure>
-    </div>
-  </section>
-
-  <section id="founder">
+    <section id="founder">
     <p class="eyebrow">Who built it</p>
     <div class="founder">
       <div class="portrait" id="portrait">
-        <img src="/brand/marketing/founder.jpg" width="751" height="751" alt="Jason, who built SendOff, on a mountain trail in a running vest">
+        <img src="/brand/marketing/founder.jpg?v=644f3050" width="751" height="751" alt="Jason, who built SendOff, on a mountain trail in a running vest">
         <span class="monogram" aria-hidden="true">J</span>
       </div>
       <div>

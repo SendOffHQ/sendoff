@@ -43,13 +43,17 @@ upward, toward a face rather than a chest.
 If the file is ever missing, the page falls back to a monogram rather than a
 broken image, so it degrades to something that looks intentional.
 
-## `hero-sangre.jpg` and `course-*.jpg`
+## `hero-sangre.jpg`
 
-The landing page's hero and its strip of course photos. All are photos Jason
-uploaded to the photo strips of his own races (Sangre de Cristo 100 and Rio del
-Lago 100), downloaded from `media.sendoff.run`, cropped and re-encoded with no
-metadata. Each file name says which race, and the captions on the page say no
-more than that.
+The landing page's hero: a photo Jason uploaded to the Sangre de Cristo 100's
+photo strip, downloaded from `media.sendoff.run`, cropped to 4:5 and re-encoded
+with no metadata.
 
 Not from `brand/social/photos/rio-del-lago-runner*.jpg`: despite the name,
 those are not from Rio del Lago.
+
+## Versions
+
+The landing page asks for every picture here with `?v=<hash>`, written by
+`node tools/stamp-assets.mjs`, because `/brand/*` may be cached for a day.
+Run it after replacing any of them.
