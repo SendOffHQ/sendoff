@@ -43,6 +43,21 @@ upward, toward a face rather than a chest.
 If the file is ever missing, the page falls back to a monogram rather than a
 broken image, so it degrades to something that looks intentional.
 
+## `phone-pit.jpg` and `phone-race.jpg`
+
+What the landing page shows beside its two features: Jason's own phone at the
+Sangre de Cristo 100, photographed the evening before the race with the screen
+off (`blank/phone-hand.jpg`, `blank/phone-rocks.jpg`), with `shot-pit.png` and
+`shot-race.png` put onto the glass by `tools/phone-composite.py`. `npm run
+shots` runs it after every capture, so the photos never show an older app than
+the screenshots do. It needs Pillow, numpy and scipy; point `SHOTS_PYTHON` at
+an interpreter that has them if the system one does not.
+
+The screenshots are 390x952, the shape of that phone's screen. The screen
+corners for each blank photo are measured by hand and kept in the script;
+another blank photo needs its own. The blanks came through with no EXIF, and
+nothing written here has any.
+
 ## `hero-sangre.jpg`
 
 The landing page's hero: a photo Jason uploaded to the Sangre de Cristo 100's

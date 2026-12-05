@@ -127,11 +127,11 @@
   .feature { display: grid; gap: 28px; align-items: center; margin-top: 36px; }
   .feature + .feature { margin-top: 56px; }
   .feature .shot {
-    /* The phone the app is actually used on, drawn plainly: a rounded frame
-       and a shadow, no glossy device mockup pretending to be hardware. */
-    display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto;
-    border: 6px solid var(--bg-card); outline: 1px solid var(--border-bright);
-    border-radius: 30px; background: var(--bg); box-shadow: var(--lp-shadow);
+    /* The real phone, outdoors, with the real screen on it: photographs of
+       Jason's phone at Sangre with the app's own screenshots put on the glass
+       by tools/phone-composite.py. No drawn device frame. */
+    display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto;
+    aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; box-shadow: var(--lp-shadow);
   }
   .feature p { font-size: 16px; line-height: 1.6; color: var(--text-dim); max-width: 46ch; margin-top: 12px; }
   .feature ul { list-style: none; margin-top: 16px; display: grid; gap: 8px; }
@@ -239,7 +239,7 @@
   }
   @media (min-width: 1000px) {
     .hero { padding: 64px 0 8px; }
-    .feature .shot { max-width: 320px; }
+    .feature .shot { max-width: 460px; }
   }
   @media (prefers-reduced-motion: no-preference) {
     .btn-lp, .lp-open { transition: background 120ms ease, border-color 120ms ease, color 120ms ease; }
@@ -301,10 +301,10 @@
 
     <div class="feature">
       <div class="shot-col">
-        <img class="shot" src="/brand/marketing/shot-pit.png?v=d9e21a39" width="390" height="844"
-             alt="The SendOff crew page on a phone during a race. It shows the racer on
-                  course for twenty minutes and one large button reading Check in at
-                  Mountainside, with fields for calories, fluid and notes below it.">
+        <img class="shot" src="/brand/marketing/phone-pit.jpg?v=075fbeb9" width="900" height="1125" loading="lazy"
+             alt="Jason's phone in his hand among pines at the Sangre de Cristo 100, showing the
+                  SendOff crew page: the racer on course for twenty minutes and one large
+                  button reading Check in at Mountainside, with calories, fluid and notes below.">
       </div>
       <div>
         <p class="eyebrow">At the aid station</p>
@@ -322,10 +322,10 @@
 
     <div class="feature flip">
       <div class="shot-col">
-        <img class="shot" src="/brand/marketing/shot-race.png?v=5e89b0d7" width="390" height="844"
-             alt="The SendOff race page on a phone, showing the Six-0 Trail Marathon
-                  with start and final cutoff times and a racer card with legs
-                  completed, race time, course and pit totals, elevation and pace.">
+        <img class="shot" src="/brand/marketing/phone-race.jpg?v=85b963b3" width="900" height="1125" loading="lazy"
+             alt="Jason's phone propped between lichen-covered rocks at the Sangre de Cristo 100,
+                  showing the SendOff race page for the Six-0 Trail Marathon: the cutoffs and a
+                  racer card with distance, race time, pit total, elevation and pace.">
       </div>
       <div>
         <p class="eyebrow">For everyone else</p>

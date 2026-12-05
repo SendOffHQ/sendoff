@@ -37,7 +37,9 @@ for (let i = 0; i < 40 && !(await listening()); i++) await new Promise(r => setT
 
 const browser = await chromium.launch(CHROME ? { executablePath: CHROME } : {});
 const ctx = await browser.newContext({
-  viewport: { width: 390, height: 844 }, deviceScaleFactor: 3,
+  // The shape of the phone in the landing page's photos (a Galaxy Z Flip,
+  // about 22:9): tools/phone-composite.py puts these onto its screen.
+  viewport: { width: 390, height: 952 }, deviceScaleFactor: 3,
   isMobile: true, hasTouch: true, timezoneId: 'America/Chicago',
   // Route interception does not reach requests a service worker makes, and
   // the replayed data below has to reach the page.
@@ -119,11 +121,11 @@ async function shot(page, url, file, height) {
 }
 
 const a = await fresh(false);
-await shot(a, `${BASE}/race.html?id=${SLUG}`, 'shot-race.png', 1000);
+await shot(a, `${BASE}/race.html?id=${SLUG}`, 'shot-race.png', 952);
 await a.close();
 
 const b = await fresh(true);
-await shot(b, `${BASE}/pit.html?id=${SLUG}`, 'shot-pit.png', 1000);
+await shot(b, `${BASE}/pit.html?id=${SLUG}`, 'shot-pit.png', 952);
 await b.close();
 
 await browser.close();
@@ -133,7 +135,15 @@ server.kill('SIGKILL');
 // 256-colour palette holds at full resolution for about a third of the bytes.
 // Shrinking the image instead makes it larger, because resampling adds the
 // noise that palette turns into banding. Needs Pillow; skipped without it.
-const shrink = spawn(process.env.SHOTS_PYTHON || 'python3', ['-c', `
+// First, onto the phone in the Sangre photos, from the full-colour captures.
+const PY = process.env.SHOTS_PYTHON || 'python3';
+const onPhone = spawn(PY, [ROOT + '/tools/phone-composite.py'], { stdio: 'inherit' });
+await new Promise(r => onPhone.on('close', (code) => {
+  if (code !== 0) console.log('  (phone photos not made: needs Pillow, numpy and scipy)');
+  r();
+}));
+
+const shrink = spawn(PY, ['-c', `
 from PIL import Image
 import os, sys
 for f in ['${OUT}/shot-pit.png', '${OUT}/shot-race.png']:
