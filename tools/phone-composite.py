@@ -28,9 +28,8 @@ M = os.path.join(ROOT, 'brand', 'marketing')
 HAND = [(665, 405), (1036, 362.5), (1013.5, 1325.5), (616.5, 1303)]
 LOG_CLOSE = [(583, 113), (1220, 144), (1035, 1753), (422, 1645)]
 TRUNK = [(694, 691.5), (861, 697.5), (790, 1161), (610.5, 1083.5)]
-# Estimated by hand from zoomed tiles; refine in the corner editor.
-LICHEN = [(327.9, 113.1), (773.1, 109.1), (896.2, 1213.2), (478.8, 1230.5)]
-LOG_UPRIGHT = [(511, 167), (1178, 155), (1078, 1755), (411, 1700)]
+LICHEN = [(340.5, 131.7), (769.4, 123.2), (924.4, 1193.9), (486.2, 1263.9)]
+LOG_UPRIGHT = [(542.7, 144.2), (1171.1, 175.8), (998.8, 1760.9), (394.2, 1651.5)]
 JOBS = [
     # blank photo, screenshot, output, screen corners, how much of the crop's
     # height the screen fills, keep what is in front. The crop is 4:5 and
