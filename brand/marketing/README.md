@@ -58,6 +58,24 @@ corners for each blank photo are measured by hand and kept in the script;
 another blank photo needs its own. The blanks came through with no EXIF, and
 nothing written here has any.
 
+## `phones/`
+
+Spares for later (posts, slides, the stores), not used on the site: seven
+more of the Sangre blank-screen photos (`blank/phone-*.jpg`) with app screens
+on them, uncropped, rebuilt by `npm run shots` with the rest:
+
+- `trunk-race-live.jpg`: wide, the phone against a big weathered trunk, sky and pines; race page mid-race
+- `weathered-wood-charts.jpg`: close on weathered wood; the charts
+- `snag-crew.jpg`: on a snag, pines and sky blurred behind; the crew page
+- `log-map.jpg`: close on a log; the course map with the live dot and elevation profile
+- `log-race.jpg`: wider, the phone on a log among pines; race page, finished
+- `hand-race-live.jpg`: in hand, clouds on the glass; race page mid-race
+- `hand-charts.jpg`: in hand, pines behind; the charts
+
+Screens: `shot-race-live.png` is the race page replayed mid-race,
+`shot-map.png` the same page scrolled to the course map, `shot-charts.png`
+the charts page.
+
 ## `hero-sangre.jpg`
 
 The landing page's hero: a photo Jason uploaded to the Sangre de Cristo 100's

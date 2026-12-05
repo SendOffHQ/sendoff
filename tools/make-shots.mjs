@@ -95,7 +95,7 @@ async function fresh(live) {
     }));
     localStorage.setItem('sendoff-intro-seen-v1', '1');
     // The first-visit teaching cards, already read: they are not the product.
-    localStorage.setItem('race-hub-tutorial-v1', JSON.stringify({ racer: 99, pit: 99, race: 99, settings: 99 }));
+    localStorage.setItem('race-hub-tutorial-v1', JSON.stringify({ racer: 99, pit: 99, race: 99, settings: 99, charts: 99 }));
   }, BASE);
   return page;
 }
@@ -109,14 +109,26 @@ const tidy = `
     if (/Signed in as/.test(e.textContent) && e.children.length < 6 && e.offsetHeight < 260) e.remove();
   });`;
 
-async function shot(page, url, file, height) {
+// `from`, when given, is a selector: the shot starts just above it instead of
+// at the top of the page (the course map sits well down the race page).
+async function shot(page, url, file, height, from) {
   await page.goto(url);
   await page.waitForTimeout(3800);
   await page.evaluate(tidy);
   await page.waitForTimeout(400);
   const h = await page.evaluate(() => document.body.scrollHeight);
-  await page.screenshot({ path: `${OUT}/${file}`,
-    clip: { x: 0, y: 0, width: 390, height: Math.min(h, height) } });
+  let y = 0;
+  if (from) {
+    y = await page.evaluate((sel) => {
+      const el = document.querySelector(sel);
+      el.scrollIntoView({ block: 'start' });
+      return Math.max(0, Math.round(el.getBoundingClientRect().top + scrollY - 24));
+    }, from);
+    await page.waitForTimeout(2500);   // the map tiles, once it is in view
+    y = Math.min(y, h - height);
+  }
+  await page.screenshot({ path: `${OUT}/${file}`, fullPage: true,
+    clip: { x: 0, y, width: 390, height: Math.min(h, height) } });
   console.log(file.padEnd(18), 'captured, page is', h, 'tall');
 }
 
@@ -127,6 +139,19 @@ await a.close();
 const b = await fresh(true);
 await shot(b, `${BASE}/pit.html?id=${SLUG}`, 'shot-pit.png', 952);
 await b.close();
+
+// More screens, for the spare phone photos in brand/marketing/phones/: the
+// race page mid-race, its course map, and the charts. Not the hub: the harness's hub holds only
+// test fixtures, which are not for a marketing picture.
+const c = await fresh(true);
+await shot(c, `${BASE}/race.html?id=${SLUG}`, 'shot-race-live.png', 952);
+await c.close();
+const m = await fresh(true);
+await shot(m, `${BASE}/race.html?id=${SLUG}`, 'shot-map.png', 952, '#course-map-section');
+await m.close();
+const d = await fresh(false);
+await shot(d, `${BASE}/charts.html?id=${SLUG}`, 'shot-charts.png', 952);
+await d.close();
 
 await browser.close();
 server.kill('SIGKILL');
@@ -146,7 +171,7 @@ await new Promise(r => onPhone.on('close', (code) => {
 const shrink = spawn(PY, ['-c', `
 from PIL import Image
 import os, sys
-for f in ['${OUT}/shot-pit.png', '${OUT}/shot-race.png']:
+for f in ['${OUT}/shot-pit.png', '${OUT}/shot-race.png', '${OUT}/shot-race-live.png', '${OUT}/shot-charts.png', '${OUT}/shot-map.png']:
     before = os.path.getsize(f)
     im = Image.open(f).convert('RGB')
     im.quantize(colors=256, method=Image.MEDIANCUT, dither=Image.FLOYDSTEINBERG).save(f, optimize=True)

@@ -31,6 +31,23 @@ JOBS = [
     ('blank/phone-rocks.jpg', 'shot-race.png', 'phone-race.jpg',
      [(334, 142), (774, 132), (888, 1194), (448, 1260)], (110, 40, 1110, 1290), True),
 ]
+# Spares for later (posts, slides), not on the site: the whole photo, no crop.
+SPARES = [
+    ('blank/phone-trunk.jpg', 'shot-race-live.png', 'phones/trunk-race-live.jpg',
+     [(689, 697), (863.6, 693.5), (792, 1152), (613.4, 1086.6)], False),
+    ('blank/phone-weathered-wood.jpg', 'shot-charts.png', 'phones/weathered-wood-charts.jpg',
+     [(406.6, 252.0), (840.9, 252.0), (728, 1322), (274.6, 1265.1)], False),
+    ('blank/phone-snag.jpg', 'shot-pit.png', 'phones/snag-crew.jpg',
+     [(473.2, 243.7), (1080.0, 207.9), (1080, 1690), (427.3, 1696.5)], False),
+    ('blank/phone-log-close.jpg', 'shot-map.png', 'phones/log-map.jpg',
+     [(575, 118), (1208, 144), (1060, 1741), (426, 1669)], False),
+    ('blank/phone-log-wide.jpg', 'shot-race.png', 'phones/log-race.jpg',
+     [(436, 403), (684, 411), (586, 1031), (350, 990)], False),
+    ('blank/phone-hand-clouds.jpg', 'shot-race-live.png', 'phones/hand-race-live.jpg',
+     [(472, 176), (1146.6, 141.4), (1120, 1828), (411, 1795)], False),
+    ('blank/phone-hand-pines.jpg', 'shot-charts.png', 'phones/hand-charts.jpg',
+     [(624, 142), (1238.2, 152.9), (1007, 1805), (292.4, 1709.9)], False),
+]
 REFLECTION = 0.22   # how much of the glass's reflection shows over the lit screen
 OUT_WIDTH = 900
 
@@ -76,4 +93,10 @@ for blank, shot, out, quad, crop, keep in JOBS:
     img = img.resize((OUT_WIDTH, round(OUT_WIDTH * img.height / img.width)), Image.LANCZOS)
     # Saved without EXIF: Pillow writes none unless asked.
     img.save(os.path.join(M, out), quality=82, optimize=True, progressive=True)
+    print(f'  {out} written, {img.width}x{img.height}')
+
+os.makedirs(os.path.join(M, 'phones'), exist_ok=True)
+for blank, shot, out, quad, keep in SPARES:
+    img = composite(os.path.join(M, blank), os.path.join(M, shot), quad, keep)
+    img.save(os.path.join(M, out), quality=86, optimize=True, progressive=True)
     print(f'  {out} written, {img.width}x{img.height}')
