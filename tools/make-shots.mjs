@@ -141,7 +141,8 @@ await shot(b, `${BASE}/pit.html?id=${SLUG}`, 'shot-pit.png', 952);
 await b.close();
 
 // More screens, for the spare phone photos in brand/marketing/phones/: the
-// race page mid-race, its course map, and the charts. Not the hub: the harness's hub holds only
+// race page mid-race, its course map, the racer's own page mid-race, and
+// the charts. Not the hub: the harness's hub holds only
 // test fixtures, which are not for a marketing picture.
 const c = await fresh(true);
 await shot(c, `${BASE}/race.html?id=${SLUG}`, 'shot-race-live.png', 952);
@@ -149,6 +150,9 @@ await c.close();
 const m = await fresh(true);
 await shot(m, `${BASE}/race.html?id=${SLUG}`, 'shot-map.png', 952, '#course-map-section');
 await m.close();
+const r = await fresh(true);
+await shot(r, `${BASE}/racer.html?id=${SLUG}&runner=jason`, 'shot-racer.png', 952);
+await r.close();
 const d = await fresh(false);
 await shot(d, `${BASE}/charts.html?id=${SLUG}`, 'shot-charts.png', 952);
 await d.close();
@@ -171,7 +175,7 @@ await new Promise(r => onPhone.on('close', (code) => {
 const shrink = spawn(PY, ['-c', `
 from PIL import Image
 import os, sys
-for f in ['${OUT}/shot-pit.png', '${OUT}/shot-race.png', '${OUT}/shot-race-live.png', '${OUT}/shot-charts.png', '${OUT}/shot-map.png']:
+for f in ['${OUT}/shot-pit.png', '${OUT}/shot-race.png', '${OUT}/shot-race-live.png', '${OUT}/shot-charts.png', '${OUT}/shot-map.png', '${OUT}/shot-racer.png']:
     before = os.path.getsize(f)
     im = Image.open(f).convert('RGB')
     im.quantize(colors=256, method=Image.MEDIANCUT, dither=Image.FLOYDSTEINBERG).save(f, optimize=True)

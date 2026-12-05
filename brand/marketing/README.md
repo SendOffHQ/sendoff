@@ -73,8 +73,9 @@ on them, uncropped, rebuilt by `npm run shots` with the rest:
 - `hand-charts.jpg`: in hand, pines behind; the charts
 
 Screens: `shot-race-live.png` is the race page replayed mid-race,
-`shot-map.png` the same page scrolled to the course map, `shot-charts.png`
-the charts page.
+`shot-map.png` the same page scrolled to the course map, `shot-racer.png`
+the racer's own page mid-race (race clock, next aid station, live fuel
+gauges), `shot-charts.png` the charts page.
 
 ## `hero-sangre.jpg`
 
