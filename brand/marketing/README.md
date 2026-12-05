@@ -54,13 +54,13 @@ the screenshots do. It needs Pillow, numpy and scipy; point `SHOTS_PYTHON` at
 an interpreter that has them if the system one does not.
 
 The screenshots are 390x952, the shape of that phone's screen. The screen
-corners for each blank photo are measured by hand and kept in the script;
-another blank photo needs its own. The blanks came through with no EXIF, and
+corners for each blank photo were set by hand in a drag-the-corners editor
+(an Artifact) and are kept in the script; another blank photo needs its own. The blanks came through with no EXIF, and
 nothing written here has any.
 
 ## `phones/`
 
-Spares for later (posts, slides, the stores), not used on the site: seven
+Spares for later (posts, slides, the stores), not used on the site: eight
 more of the Sangre blank-screen photos (`blank/phone-*.jpg`) with app screens
 on them, uncropped, rebuilt by `npm run shots` with the rest:
 
@@ -69,8 +69,9 @@ on them, uncropped, rebuilt by `npm run shots` with the rest:
 - `snag-crew.jpg`: on a snag, pines and sky blurred behind; the crew page
 - `log-map.jpg`: close on a log; the course map with the live dot and elevation profile
 - `log-race.jpg`: wider, the phone on a log among pines; race page, finished
-- `hand-race-live.jpg`: in hand, clouds on the glass; race page mid-race
-- `hand-charts.jpg`: in hand, pines behind; the charts
+- `hand-clouds-racer.jpg`: in hand, clouds on the glass; the racer's page mid-race
+- `hand-pines-crew.jpg`: in hand, pines behind; the crew page
+- `hand-racer.jpg`: the landing page's hand photo with the racer's page instead
 
 Screens: `shot-race-live.png` is the race page replayed mid-race,
 `shot-map.png` the same page scrolled to the course map, `shot-racer.png`
