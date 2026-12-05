@@ -60,9 +60,8 @@
   .lp-open:hover { border-color: var(--accent); color: var(--accent); }
 
   /* ---------- hero ----------
-     Words on one side, a real photograph on the other: Jason at the
-     Sangre de Cristo 100, from that race's own photo strip. */
-  .hero { display: grid; gap: 28px; padding: 28px 0 8px; align-items: center; }
+     Words only: the photographs start with the two features below. */
+  .hero { padding: 28px 0 8px; max-width: 760px; }
   .kicker {
     font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
     color: var(--accent); margin-bottom: 14px;
@@ -91,18 +90,14 @@
   }
   .text-link:hover { text-decoration: underline; text-underline-offset: 3px; }
   .hero-note { margin-top: 16px; max-width: 48ch; font-size: 13.5px; line-height: 1.55; color: var(--text-muted); }
-  .hero-photo { margin: 0; position: relative; }
-  .hero-photo img {
-    display: block; width: 100%; aspect-ratio: 4 / 5; max-height: 560px; object-fit: cover;
-    object-position: 70% 40%; border-radius: 14px; box-shadow: var(--lp-shadow);
-  }
-  .hero-photo figcaption { margin-top: 10px; font-size: 13px; color: var(--text-muted); }
 
   /* ---------- the profile ----------
      The elevation line from under the wordmark, drawn across the page as
      the break between parts. Ours, from the logo: not contour lines. */
-  .profile { display: block; width: 100%; height: 56px; margin: 44px 0 0; color: var(--signal); }
-  .profile path { vector-effect: non-scaling-stroke; }
+  /* The peaks keep the logo's own proportions and slant at every width;
+     only the flat line either side runs out to the edges. */
+  .profile { height: 56px; margin: 44px 0 0; color: var(--signal); overflow: hidden; }
+  .profile svg { display: block; height: 100%; width: auto; aspect-ratio: 1000 / 440; margin: 0 auto; overflow: visible; }
 
   /* ---------- sections ---------- */
   section { padding: 56px 0 8px; }
@@ -227,7 +222,7 @@
 
   @media (min-width: 720px) {
     .wrap { padding: 0 32px; }
-    .hero { grid-template-columns: 1.15fr 1fr; gap: 48px; padding: 48px 0 8px; }
+    .hero { padding: 56px 0 8px; }
     .lede { font-size: 19px; }
     .feature { grid-template-columns: 1fr 1fr; gap: 56px; }
     .feature.flip .shot-col { order: 2; }
@@ -235,7 +230,7 @@
     .founder { grid-template-columns: 320px 1fr; gap: 48px; }
     .beta-grid { grid-template-columns: 1fr 1fr; gap: 48px; }
     section { padding: 80px 0 8px; }
-    .profile { margin-top: 64px; height: 72px; }
+    .profile { margin-top: 64px; height: 64px; }
   }
   @media (min-width: 1000px) {
     .hero { padding: 64px 0 8px; }
@@ -273,14 +268,9 @@
       <p class="hero-note">Watching needs no account and no app. Anyone with the
         link can follow along, and every public race stays readable forever.</p>
     </div>
-    <figure class="hero-photo">
-      <img src="/brand/marketing/hero-sangre.jpg?v=dc1e3b65" width="900" height="1125"
-           alt="Jason, who built SendOff, smiling in a running vest on a footbridge over a mountain creek during the Sangre de Cristo 100.">
-      <figcaption>Jason at the Sangre de Cristo 100, September 2026.</figcaption>
-    </figure>
   </div>
 
-  <svg class="profile" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 94.6 L320.0 94.6 L348.8 81.5 L377.6 89.7 L410.0 61.8 L438.8 74.9 L478.4 12.6 L510.8 109.4 L543.2 58.5 L575.6 78.2 L608.0 70.0 L644.0 88.1 L680.0 94.6 L1000 94.6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="profile" aria-hidden="true"><svg viewBox="1224 520 1000 440" focusable="false"><path transform="translate(0,870) skewX(-16) translate(0,-870)" d="M -200000 870 L 1224 870 L 1304 818.8 L 1384 850.8 L 1474 742 L 1554 793.2 L 1664 550 L 1754 927.6 L 1844 729.2 L 1934 806 L 2024 774 L 2124 844.4 L 2224 870 L 200000 870" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div>
 
   <!-- What the app is and what signing in to it involves, in plain words near
        the top. Google's OAuth review reads this page for the app's name and
@@ -322,10 +312,10 @@
 
     <div class="feature flip">
       <div class="shot-col">
-        <img class="shot" src="/brand/marketing/phone-race.jpg?v=7719aea8" width="900" height="1125" loading="lazy"
-             alt="Jason's phone propped between lichen-covered rocks at the Sangre de Cristo 100,
-                  showing the SendOff race page for the Six-0 Trail Marathon: the cutoffs and a
-                  racer card with distance, race time, pit total, elevation and pace.">
+        <img class="shot" src="/brand/marketing/phone-map.jpg?v=1b3eaa05" width="900" height="1125" loading="lazy"
+             alt="Jason's phone propped on a weathered log at the Sangre de Cristo 100, showing
+                  the SendOff race page's course map: the route traced in teal, the racer's
+                  estimated position at mile 7.8, and the elevation profile below.">
       </div>
       <div>
         <p class="eyebrow">For everyone else</p>
@@ -456,7 +446,7 @@
     </div>
   </section>
 
-  <svg class="profile" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 94.6 L320.0 94.6 L348.8 81.5 L377.6 89.7 L410.0 61.8 L438.8 74.9 L478.4 12.6 L510.8 109.4 L543.2 58.5 L575.6 78.2 L608.0 70.0 L644.0 88.1 L680.0 94.6 L1000 94.6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="profile" aria-hidden="true"><svg viewBox="1224 520 1000 440" focusable="false"><path transform="translate(0,870) skewX(-16) translate(0,-870)" d="M -200000 870 L 1224 870 L 1304 818.8 L 1384 850.8 L 1474 742 L 1554 793.2 L 1664 550 L 1754 927.6 L 1844 729.2 L 1934 806 L 2024 774 L 2124 844.4 L 2224 870 L 200000 870" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div>
 
   <footer class="lp">
     <div class="brand-row">

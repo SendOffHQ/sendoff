@@ -43,12 +43,12 @@ upward, toward a face rather than a chest.
 If the file is ever missing, the page falls back to a monogram rather than a
 broken image, so it degrades to something that looks intentional.
 
-## `phone-pit.jpg` and `phone-race.jpg`
+## `phone-pit.jpg` and `phone-map.jpg`
 
 What the landing page shows beside its two features: Jason's own phone at the
 Sangre de Cristo 100, photographed the evening before the race with the screen
-off (`blank/phone-hand.jpg`, `blank/phone-rocks.jpg`), with `shot-pit.png` and
-`shot-race.png` put onto the glass by `tools/phone-composite.py`. `npm run
+off (`blank/phone-hand.jpg`, `blank/phone-log-close.jpg`), with `shot-pit.png` and
+`shot-map.png` put onto the glass by `tools/phone-composite.py`. `npm run
 shots` runs it after every capture, so the photos never show an older app than
 the screenshots do. It needs Pillow, numpy and scipy; point `SHOTS_PYTHON` at
 an interpreter that has them if the system one does not.
@@ -60,7 +60,7 @@ nothing written here has any.
 
 ## `phones/`
 
-Spares for later (posts, slides, the stores), not used on the site: eight
+Spares for later (posts, slides, the stores), not used on the site: nine
 more of the Sangre blank-screen photos (`blank/phone-*.jpg`) with app screens
 on them, uncropped, rebuilt by `npm run shots` with the rest:
 
@@ -71,21 +71,13 @@ on them, uncropped, rebuilt by `npm run shots` with the rest:
 - `log-race.jpg`: wider, the phone on a log among pines; race page, finished
 - `hand-clouds-racer.jpg`: in hand, clouds on the glass; the racer's page mid-race
 - `hand-pines-crew.jpg`: in hand, pines behind; the crew page
+- `rocks-race.jpg`: between lichen-covered rocks, grass in front; race page, finished (on the landing page until December 2026)
 - `hand-racer.jpg`: the landing page's hand photo with the racer's page instead
 
 Screens: `shot-race-live.png` is the race page replayed mid-race,
 `shot-map.png` the same page scrolled to the course map, `shot-racer.png`
 the racer's own page mid-race (race clock, next aid station, live fuel
 gauges), `shot-charts.png` the charts page.
-
-## `hero-sangre.jpg`
-
-The landing page's hero: a photo Jason uploaded to the Sangre de Cristo 100's
-photo strip, downloaded from `media.sendoff.run`, cropped to 4:5 and re-encoded
-with no metadata.
-
-Not from `brand/social/photos/rio-del-lago-runner*.jpg`: despite the name,
-those are not from Rio del Lago.
 
 ## Versions
 

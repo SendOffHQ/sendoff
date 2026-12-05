@@ -1,7 +1,7 @@
 # Puts the app's real screenshots onto Jason's phone in photos he took at the
 # Sangre de Cristo 100 with the screen switched off. Run by `npm run shots`
 # after it captures brand/marketing/shot-pit.png and shot-race.png; it writes
-# phone-pit.jpg and phone-race.jpg next to them, which the landing page shows.
+# phone-pit.jpg and phone-map.jpg next to them, which the landing page shows.
 #
 #   python3 tools/phone-composite.py        (needs Pillow, numpy and scipy)
 #
@@ -26,13 +26,13 @@ M = os.path.join(ROOT, 'brand', 'marketing')
 
 # Corners set by hand in the corner editor (an Artifact, 5 December 2026).
 HAND = [(665, 405), (1036, 362.5), (1013.5, 1325.5), (616.5, 1303)]
+LOG_CLOSE = [(583, 113), (1220, 144), (1035, 1753), (422, 1645)]
 JOBS = [
     # blank photo, screenshot, output, screen corners, crop to 4:5, keep what is in front.
     # The hand photo keeps the crew page here: the landing page's words beside
     # it are about the crew page. The racer-page version is a spare below.
     ('blank/phone-hand.jpg', 'shot-pit.png', 'phone-pit.jpg', HAND, (390, 270, 1290, 1395), False),
-    ('blank/phone-rocks.jpg', 'shot-race.png', 'phone-race.jpg',
-     [(347.5, 140.5), (782, 129), (892.5, 1192.5), (458.5, 1257)], (110, 40, 1110, 1290), True),
+    ('blank/phone-log-close.jpg', 'shot-map.png', 'phone-map.jpg', LOG_CLOSE, (0, 90, 1500, 1965), False),
 ]
 # Spares for later (posts, slides), not on the site: the whole photo, no crop.
 SPARES = [
@@ -43,8 +43,9 @@ SPARES = [
      [(423.5, 242.5), (843, 261), (725, 1330), (280.5, 1270.5)], False),
     ('blank/phone-snag.jpg', 'shot-pit.png', 'phones/snag-crew.jpg',
      [(489, 241.5), (1080, 214), (1092, 1700), (442, 1693.5)], False),
-    ('blank/phone-log-close.jpg', 'shot-map.png', 'phones/log-map.jpg',
-     [(583, 113), (1220, 144), (1035, 1753), (422, 1645)], False),
+    ('blank/phone-log-close.jpg', 'shot-map.png', 'phones/log-map.jpg', LOG_CLOSE, False),
+    ('blank/phone-rocks.jpg', 'shot-race.png', 'phones/rocks-race.jpg',
+     [(347.5, 140.5), (782, 129), (892.5, 1192.5), (458.5, 1257)], True),
     ('blank/phone-log-wide.jpg', 'shot-race.png', 'phones/log-race.jpg',
      [(440.5, 402.5), (683.5, 416), (589, 1046.5), (353, 993.5)], False),
     ('blank/phone-hand-clouds.jpg', 'shot-racer.png', 'phones/hand-clouds-racer.jpg',

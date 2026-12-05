@@ -294,8 +294,8 @@ Sizes:
 The site root (`index.html`) sells the product, so it gets things the app never does, and only
 these:
 
-- **Real photographs, never stock.** The hero is Jason at the Sangre de Cristo 100, from that
-  race's own photo strip, and the founder section is his trail selfie. Caption only what is known. Strip every photo's metadata before it is committed (see
+- **Real photographs, never stock.** The hero is words only; the photographs are Jason's own
+  phone at Sangre in the two features, and his trail selfie in the founder section. Caption only what is known. Strip every photo's metadata before it is committed (see
   `brand/marketing/README.md`), and use only photos of Jason, or of people who have said yes.
 - **The app's own screens on a real phone**: `npm run shots` captures them and puts them onto Jason's
   phone in photos from Sangre (`tools/phone-composite.py`). No drawn device frames.
