@@ -84,7 +84,9 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: sendoff-android-${{ inputs.version_name }}-${{ github.run_number }}${{ steps.key.outputs.signed == 'true' && '' || '-unsigned' }}
+          # `cond && '' || x` always gives x in Actions ('' is falsy), which once
+          # labelled a signed bundle unsigned: hence the explicit suffix both ways.
+          name: sendoff-android-${{ inputs.version_name }}-${{ github.run_number }}${{ steps.key.outputs.signed == 'true' && '-signed' || '-unsigned' }}
           path: android/app/build/outputs/bundle/release/app-release.aab
           retention-days: 7
           if-no-files-found: error
