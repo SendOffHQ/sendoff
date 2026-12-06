@@ -25,6 +25,17 @@ keytool -genkeypair -v -keystore sendoff-upload.jks -alias upload \
 base64 -i sendoff-upload.jks | pbcopy        # macOS; on Linux: base64 -w0 sendoff-upload.jks
 ```
 
+On Windows, in PowerShell (keytool is in Android Studio's
+`C:\Program Files\Android\Android Studio\jbr\bin\` if Java is not installed):
+
+```powershell
+keytool -genkeypair -v -keystore sendoff-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\sendoff-upload.jks")) | Set-Clipboard
+```
+
+A current keytool makes a PKCS12 keystore, which has one password for the
+store and the key: it asks once, and both password secrets below get it.
+
 Then in GitHub, Settings, Secrets and variables, Actions, add:
 
 | Secret | Value |
