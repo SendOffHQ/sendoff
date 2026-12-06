@@ -14,7 +14,7 @@ android {
 
     defaultConfig {
         applicationId 'run.sendoff.app'
-        minSdk 21
+        minSdk 24   // Android 7.0: Play's automatic protection needs 24 or higher
         targetSdk 35
         // Every upload to Play needs a higher number; CI passes its run number.
         versionCode((System.getenv('VERSION_CODE') ?: '1') as int)
