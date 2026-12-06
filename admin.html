@@ -34,7 +34,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lib/race-theme.css?v=2a58426e">
+<link rel="stylesheet" href="lib/race-theme.css?v=77630c77">
 <style>
   .wrap { max-width: 620px; margin: 0 auto; }
   .panel {
@@ -199,6 +199,15 @@
   .acct-races .del-btn:hover:not(:disabled) { color: var(--red); border-color: var(--red); }
   .acct-races .vis-btn:disabled { opacity: 0.5; cursor: default; }
   .acct-races .vis-err { color: var(--red); padding: 2px 0 6px; white-space: normal; }
+  .rpt-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--border); font-size: 13px; }
+  .rpt-row:first-child { border-top: 0; }
+  .rpt-row img { width: 72px; height: 72px; object-fit: cover; border-radius: 6px; flex: none; }
+  .rpt-row .rpt-what { flex: 1; min-width: 0; color: var(--text-dim); overflow-wrap: anywhere; }
+  .rpt-row .rpt-what b { color: var(--text); }
+  .rpt-row .rpt-what a { color: var(--accent); }
+  .rpt-row .rpt-meta { display: block; color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+  .rpt-row .rpt-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rpt-row .vis-err { flex-basis: 100%; color: var(--red); }
   /* A held race: its name, its link, what tripped it, and the one action.
      Laid out like a pending invite, under classes of its own: the invite
      rows are found by theirs. */
@@ -354,6 +363,14 @@
       <div id="d1-out" class="acl-out"></div>
     </section>
 
+    <section class="card" id="reports-card">
+      <h2>Reported</h2>
+      <p class="lead">Races and photos somebody flagged with Report. Nothing is
+        hidden until you act: dismiss a report, or take a reported photo down.
+        To deal with a race, open it.</p>
+      <div id="reports-list"><div class="acct-races muted">Loading…</div></div>
+    </section>
+
     <section class="card" id="held-card">
       <h2>Held for review</h2>
       <p class="lead">Races whose name tripped the foul-language check. Each one
@@ -396,7 +413,7 @@
   </div>
 </div>
 
-<script src="lib/race-core.js?v=905f57f4"></script>
+<script src="lib/race-core.js?v=d753be0f"></script>
 <script>
   function esc(s) {
     return String(s == null ? '' : s)
@@ -636,6 +653,7 @@
     }
     loadAccounts();
     loadHeld();
+    loadReports();
     loadAccessRequests();
     loadFeedback();
     const aclBtn = document.getElementById('acl-check');
@@ -959,6 +977,42 @@
     // one of them in mind and should not have to know which this list holds.
     // The username with its @, so "@joe" finds it as well as "joe".
     return (a.email + ' ' + (a.name || '') + ' ' + (a.username ? '@' + a.username : '')).toLowerCase().includes(q);
+  }
+
+  // Reports from the Report links on race pages, newest first.
+  async function loadReports() {
+    const list = document.getElementById('reports-list');
+    try {
+      const r = await Race.api.reports();
+      const items = r.items || [];
+      const when = t => t ? new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+      const safeUrl = u => /^https:\/\//.test(String(u || '')) ? u : '';
+      list.innerHTML = items.length ? items.map(i => `
+        <div class="rpt-row" data-key="${esc(i.key)}">
+          ${i.kind === 'photo' && safeUrl(i.photoUrl) ? `<a href="${esc(i.photoUrl)}" target="_blank" rel="noopener"><img src="${esc(i.photoUrl)}" alt="The reported photo"></a>` : ''}
+          <span class="rpt-what"><b>${i.kind === 'photo' ? 'A photo on' : 'The race'} ${esc(i.raceName || i.slug)}</b>
+            <a href="/race?id=${encodeURIComponent(i.slug)}">open</a>
+            <span class="rpt-meta">${esc(i.reasonText || i.reason)}${i.details ? ': ' + esc(i.details) : ''}</span>
+            <span class="rpt-meta">${esc(i.email || 'Not signed in, no email')} · ${esc(when(i.sentAt))}</span></span>
+          <span class="rpt-acts">
+            ${i.kind === 'photo' ? `<button type="button" class="btn danger" data-rpt="remove-photo">Take the photo down</button>` : ''}
+            <button type="button" class="btn" data-rpt="dismiss">Dismiss</button>
+          </span>
+        </div>`).join('')
+        : '<div class="acct-races muted">Nothing has been reported.</div>';
+      list.querySelectorAll('[data-rpt]').forEach(b => b.addEventListener('click', async () => {
+        const row = b.closest('.rpt-row');
+        if (b.dataset.rpt === 'remove-photo' && !confirm('Take this photo down for everybody? It cannot be put back.')) return;
+        b.disabled = true;
+        try { await Race.api.resolveReport(row.dataset.key, b.dataset.rpt); loadReports(); }
+        catch (err) {
+          b.disabled = false;
+          const e = document.createElement('div'); e.className = 'vis-err'; e.textContent = err.message || 'Could not do that.'; row.appendChild(e);
+        }
+      }));
+    } catch (err) {
+      list.innerHTML = '<div class="err">' + esc(err.message || 'Could not load reports.') + '</div>';
+    }
   }
 
   // Race names held for review, newest first, each with what tripped it and

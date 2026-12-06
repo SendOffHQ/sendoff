@@ -63,6 +63,10 @@ const authLinks = { google: null, facebook: null };
 // having confirmed a payment. A checkout sends the page straight back to the
 // profile with billing=done, as Stripe would after paying.
 let billingState = 'off', lastBillingAsk = null, lastDeleteMe = null;
+let lastReport = null, lastResolve = null;
+let REPORTS = [{ key: 'rpt:2026-12-06T10:00:00Z-a', kind: 'photo', slug: 'zz-fixture-unlisted', raceName: 'Fixture race',
+  photoId: 'p1', photoUrl: 'https://media.example/p1.jpg', reason: 'inappropriate', reasonText: 'Nudity, violence or something else inappropriate',
+  details: 'Not for kids', email: 'viewer@example.com', account: null, sentAt: '2026-12-06T10:00:00Z' }];
 // Usernames: this stub's own, and a small directory of other people. The
 // worker's rules are tested against the worker; here 'taken' is taken.
 const myHandle = { username: null, findable: true, nextChangeAt: null };
@@ -533,6 +537,26 @@ const server = http.createServer((req, res) => {
     req.on('data', () => {});
     return req.on('end', () => send(200, '{"ok":true}', 'application/json'));
   }
+  // Reports (2026-12-06): what the page sends, kept for the test to read, and
+  // a list for the admin page with what it resolves.
+  if (url.pathname === '/api/report') {
+    let body = '';
+    req.on('data', c => { body += c; });
+    return req.on('end', () => { try { lastReport = JSON.parse(body); } catch (e) {} send(200, '{"ok":true}', 'application/json'); });
+  }
+  if (url.pathname === '/api/report-last') return send(200, JSON.stringify(lastReport), 'application/json');
+  if (url.pathname === '/api/reports') {
+    return send(200, JSON.stringify({ items: REPORTS }), 'application/json');
+  }
+  if (url.pathname === '/api/reports/resolve') {
+    let body = '';
+    req.on('data', c => { body += c; });
+    return req.on('end', () => {
+      try { const b = JSON.parse(body); lastResolve = b; REPORTS = REPORTS.filter(r => r.key !== b.key); } catch (e) {}
+      send(200, '{"ok":true}', 'application/json');
+    });
+  }
+  if (url.pathname === '/api/resolve-last') return send(200, JSON.stringify(lastResolve), 'application/json');
   if (url.pathname === '/api/feedback-count') {
     const since = url.searchParams.get('since') || '';
     const stamps = ['2026-09-26T17:41:00Z', '2026-09-27T09:00:00Z'];

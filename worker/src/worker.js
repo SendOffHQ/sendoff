@@ -5719,6 +5719,159 @@ async function handleFeedbackDelete(req, env) {
   return json({ ok: true }, {}, env, req);
 }
 
+// ---------- reports of objectionable content ----------
+// Asked for 2026-12-06, ahead of Google Play, whose rules want an app that
+// shows what people post to let anybody flag it. Anybody who can see a race
+// can report it or a photo on it, signed in or not, from a small Report link.
+// The report goes to the admins (email, and the admin page), who dismiss it
+// or take the photo down. Nothing is hidden automatically: a report is a
+// request for a person to look, not a vote.
+//   rpt:<iso>-<rand>   { kind, slug, raceName, photoId, photoUrl, reason,
+//                        details, email, account, sentAt }  until resolved
+//   rptrl:<ip>         reports from one address this hour, for an hour
+const REPORT_REASONS = {
+  inappropriate: 'Nudity, violence or something else inappropriate',
+  harassment: 'Harassment, hate or bullying',
+  private: "Someone's private information",
+  spam: 'Spam or a scam',
+  other: 'Something else'
+};
+const REPORT_PER_HOUR = 10;
+const REPORT_TTL_DAYS = 365;
+
+async function handleReport(req, env) {
+  if (!env.AUTH_KV) return json({ error: 'Reports require AUTH_KV' }, { status: 503 }, env, req);
+  let body;
+  try { body = await req.json(); }
+  catch (e) { return json({ error: 'Invalid JSON' }, { status: 400 }, env, req); }
+  if (clip(body && body.website, 200)) return json({ ok: true }, {}, env, req);   // honeypot
+
+  const kind = body && body.kind === 'photo' ? 'photo' : 'race';
+  const slug = clip(body && body.slug, 200);
+  const reason = clip(body && body.reason, 30);
+  if (!slug || !/^[a-z0-9][a-z0-9-]*$/i.test(slug)) return json({ error: 'Which race is this about?' }, { status: 400 }, env, req);
+  if (!REPORT_REASONS[reason]) return json({ error: 'Pick what is wrong.' }, { status: 400 }, env, req);
+  const details = clip(body && body.details, 1000);
+
+  const ip = req.headers.get('CF-Connecting-IP') || 'unknown';
+  const bucket = 'rptrl:' + ip;
+  const seen = parseInt((await env.AUTH_KV.get(bucket)) || '0', 10);
+  if (seen >= REPORT_PER_HOUR) return json({ error: 'That is a lot of reports at once. Try again later.' }, { status: 429 }, env, req);
+  await env.AUTH_KV.put(bucket, String(seen + 1), { expirationTtl: 3600 });
+
+  const cfg = await loadRaceConfigShared(env, slug).catch(() => null);
+  let photo = null;
+  if (kind === 'photo') {
+    const id = clip(body && body.photoId, 80);
+    if (!id) return json({ error: 'Which photo is this about?' }, { status: 400 }, env, req);
+    if (mediaEnabled(env)) {
+      const row = (await env.DB.prepare('SELECT * FROM media WHERE id = ?').bind(id).all()).results[0];
+      if (row && row.slug === slug) photo = mediaRow(env, row);
+    }
+    // A photo already gone, or one that is not on this race: nothing to look
+    // at, and the answer is the same so a report cannot probe for photos.
+    if (!photo) return json({ ok: true }, {}, env, req);
+  }
+  // The same for a race that does not exist.
+  if (!cfg) return json({ ok: true }, {}, env, req);
+
+  const session = await requireAuth(req, env);
+  const account = session && session.email ? session.email : null;
+  const email = account || normalizeEmail(body && body.email) || null;
+  const now = new Date().toISOString();
+  const row = {
+    kind, slug, raceName: clip(String(cfg.name || ''), 200),
+    photoId: photo ? photo.id : null, photoUrl: photo ? photo.url : null,
+    photoCaption: photo ? clip(photo.caption || '', 200) : null,
+    reason, details, email, account, sentAt: now
+  };
+  await env.AUTH_KV.put('rpt:' + now + '-' + randomToken(6), JSON.stringify(row),
+    { expirationTtl: REPORT_TTL_DAYS * 24 * 3600 });
+
+  if (mailTransport(env) !== 'none' && env.NOTIFY_EMAIL && env.NOTIFY_FROM) {
+    try {
+      const raceUrl = `${mailBase(env)}/race?id=${encodeURIComponent(slug)}`;
+      const rows = [['Race', `${row.raceName} (${raceUrl})`], ['What', kind === 'photo' ? 'A photo' : 'The race'],
+        ['Photo', row.photoUrl || ''], ['Reason', REPORT_REASONS[reason]], ['Details', details],
+        ['From', email || 'not given'], ['Account', account || 'signed out']]
+        .filter(r => r[1])
+        .map(r => `<tr><td style="padding:2px 12px 2px 0;color:#7A8D99;vertical-align:top">${escHtml(r[0])}</td>` +
+                  `<td style="padding:2px 0">${escHtml(r[1])}</td></tr>`).join('');
+      const err = await sendMail(env, {
+        to: env.NOTIFY_EMAIL,
+        from: mailFrom(env, 'notify'),
+        // What was reported goes in the body, not the subject an inbox shows.
+        subject: 'SendOff: something was reported',
+        html: mailShell(env, 'Something was reported',
+          `<h1 style="margin:0 0 14px;font-size:22px;line-height:1.25;color:${MAIL_INK}">Something was reported</h1>` +
+          `<table style="border-collapse:collapse;font-size:14px">${rows}</table>` +
+          mailButton(`${mailBase(env)}/admin.html#reports-card`, 'Review it')),
+        text: `Something was reported on ${row.raceName}\n${raceUrl}\nReason: ${REPORT_REASONS[reason]}\n` +
+              (details ? `Details: ${details}\n` : '') + (row.photoUrl ? `Photo: ${row.photoUrl}\n` : '') +
+              `\nReview it: ${mailBase(env)}/admin.html\n`
+      });
+      if (err) throw new Error(err);
+    } catch (e) { console.error('report notify failed:', e && e.message ? e.message : e); }
+  }
+  return json({ ok: true }, {}, env, req);
+}
+
+async function handleReportList(req, env) {
+  const session = await requireAuth(req, env);
+  if (!session || !session.email) return json({ error: 'Unauthorized' }, { status: 401 }, env, req);
+  if (session.role !== 'admin') return json({ error: 'Admins only' }, { status: 403 }, env, req);
+  if (!env.AUTH_KV) return json({ error: 'Reports require AUTH_KV' }, { status: 503 }, env, req);
+  const items = [];
+  let cursor;
+  do {
+    const page = await env.AUTH_KV.list({ prefix: 'rpt:', cursor });
+    for (const k of page.keys || []) {
+      const raw = await env.AUTH_KV.get(k.name);
+      if (raw) { try { items.push({ key: k.name, ...JSON.parse(raw), reasonText: REPORT_REASONS[JSON.parse(raw).reason] || '' }); } catch (e) {} }
+    }
+    cursor = page.list_complete === false ? page.cursor : undefined;
+  } while (cursor);
+  items.sort((a, b) => (b.sentAt || '').localeCompare(a.sentAt || ''));
+  return json({ items }, {}, env, req);
+}
+
+// Dismiss leaves everything as it is; remove-photo takes the photo down
+// (the same as its race's owner deleting it) and clears every report of it.
+async function handleReportResolve(req, env, ctx) {
+  const session = await requireAuth(req, env);
+  if (!session || !session.email) return json({ error: 'Unauthorized' }, { status: 401 }, env, req);
+  if (session.role !== 'admin') return json({ error: 'Admins only' }, { status: 403 }, env, req);
+  if (!env.AUTH_KV) return json({ error: 'Reports require AUTH_KV' }, { status: 503 }, env, req);
+  let body;
+  try { body = await req.json(); } catch (e) { return json({ error: 'Invalid JSON' }, { status: 400 }, env, req); }
+  const key = clip(body && body.key, 120);
+  if (!key || !key.startsWith('rpt:')) return json({ error: 'Bad key' }, { status: 400 }, env, req);
+  const raw = await env.AUTH_KV.get(key);
+  if (!raw) return json({ ok: true, alreadyGone: true }, {}, env, req);
+  const rep = JSON.parse(raw);
+  if (body.action === 'remove-photo') {
+    if (rep.kind !== 'photo' || !rep.photoId) return json({ error: 'This report is not about a photo' }, { status: 400 }, env, req);
+    if (mediaEnabled(env)) {
+      const row = (await env.DB.prepare('SELECT * FROM media WHERE id = ?').bind(rep.photoId).all()).results[0];
+      if (row) {
+        await env.DB.prepare('DELETE FROM media WHERE id = ?').bind(row.id).run();
+        try { await env.DB.prepare('DELETE FROM media_reactions WHERE media_id = ?').bind(row.id).run(); } catch (e) {}
+        try { await env.MEDIA.delete(row.r2_key); } catch (e) {}
+        if (ctx && ctx.waitUntil) ctx.waitUntil(publishToRace(env, row.slug, 'media'));
+      }
+    }
+    // Every other report of the same photo is answered too.
+    const page = await env.AUTH_KV.list({ prefix: 'rpt:' });
+    for (const k of page.keys || []) {
+      const r = await env.AUTH_KV.get(k.name);
+      try { if (r && JSON.parse(r).photoId === rep.photoId) await env.AUTH_KV.delete(k.name); } catch (e) {}
+    }
+    return json({ ok: true, removed: true }, {}, env, req);
+  }
+  await env.AUTH_KV.delete(key);
+  return json({ ok: true }, {}, env, req);
+}
+
 async function handleAccessRequests(req, env) {
   const session = await requireAuth(req, env);
   if (!session || !session.email) return json({ error: 'Unauthorized' }, { status: 401 }, env, req);
@@ -7900,6 +8053,9 @@ async function route(request, env, ctx) {
     if (request.method === 'GET'  && path === '/health')          return json({ ok: true, kv: !!env.AUTH_KV }, {}, env, request);
     if (request.method === 'POST' && path === '/discord/flush')    return handleDiscordFlush(request, env);
     if (request.method === 'POST' && path === '/feedback')         return handleFeedback(request, env);
+    if (request.method === 'POST' && path === '/report')           return handleReport(request, env);
+    if (request.method === 'GET'  && path === '/reports')          return handleReportList(request, env);
+    if (request.method === 'POST' && path === '/reports/resolve')  return handleReportResolve(request, env, ctx);
     if (request.method === 'GET'  && path === '/feedback-list')    return handleFeedbackList(request, env);
     if (request.method === 'GET'  && path === '/feedback-count')   return handleFeedbackCount(request, env);
     if (request.method === 'POST' && path === '/feedback/delete')  return handleFeedbackDelete(request, env);

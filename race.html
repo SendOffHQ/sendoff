@@ -41,7 +41,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="lib/race-theme.css?v=2a58426e">
+<link rel="stylesheet" href="lib/race-theme.css?v=77630c77">
 <link rel="stylesheet" href="vendor/leaflet-1.9.4/leaflet.css" />
 <style>
   .cutoffs {
@@ -512,6 +512,7 @@
     <span class="legend-item"><span class="swatch" style="background: var(--accent);"></span>Live</span>
   </div>
   <div id="last-updated">–</div>
+  <button type="button" class="report-link" id="report-race">Report this race</button>
 </footer>
 
 <!-- Served from here rather than a CDN so the route line, the aid dots and the
@@ -523,7 +524,7 @@
 <script src="vendor/leaflet-1.9.4/leaflet.js"></script>
 <script src="lib/finish-card.js?v=8a2565f0"></script>
 <script src="lib/course-view.js?v=7e65fe6b"></script>
-<script src="lib/race-core.js?v=905f57f4"></script>
+<script src="lib/race-core.js?v=d753be0f"></script>
 <script>
   const slug = Race.qs('id');
 
@@ -694,6 +695,7 @@
       `<img loading="lazy" decoding="async" alt="${escapeHtml(cap || 'Race photo')}" src="${escapeHtml(m.url)}"></a>` +
       (cap ? `<figcaption>${escapeHtml(cap)}</figcaption>` : '') +
       `<div class="react-bar" data-react-for="${escapeHtml(m.id)}">${reactBar(m)}</div>` +
+      `<button type="button" class="report-link" data-report-photo="${escapeHtml(m.id)}">Report</button>` +
       `</figure>`;
   }
 
@@ -724,6 +726,12 @@
       bar.innerHTML = reactBar(m, open);
     });
   }
+  // Reporting the race or a photo on it: anybody who can see it.
+  document.addEventListener('click', (e) => {
+    const ph = e.target.closest('[data-report-photo]');
+    if (ph) { Race.openReportModal({ kind: 'photo', slug, photoId: ph.dataset.reportPhoto }); return; }
+    if (e.target.closest('#report-race')) Race.openReportModal({ kind: 'race', slug });
+  });
   document.addEventListener('click', async (e) => {
     const add = e.target.closest('[data-react-add]');
     if (add) {

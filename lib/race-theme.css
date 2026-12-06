@@ -531,6 +531,14 @@ header.site { position: relative; }
 .modal-hint { font-size: 11px; color: var(--text-muted); line-height: 1.5; margin: 4px 0 0; }
 /* A sentence of orientation above the fields, so the form does not have to be
    guessed at. */
+.report-reasons { display: grid; gap: 2px; margin: 0 0 12px; }
+.report-reason { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; color: var(--text); cursor: pointer; }
+.report-reason input { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+/* The small Report link on a race page and under a photo: there to be found,
+   not to draw the eye. */
+.report-link { background: none; border: 0; padding: 10px 4px; min-height: 44px; font: inherit; font-size: 12px;
+  color: var(--text-muted); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.report-link:hover { color: var(--text-dim); }
 .modal-lede { font-size: 12.5px; color: var(--text-dim); line-height: 1.55; margin: 0 0 14px; }
 .modal-field textarea { resize: vertical; min-height: 88px; font-family: inherit; }
 
